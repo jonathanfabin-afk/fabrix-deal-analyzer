@@ -208,6 +208,22 @@ footer .wrap{display:grid;gap:10px}
 .tvtxt small{display:block;margin-top:12px;font-size:12px;opacity:.6}
 @media(max-width:900px){.tvin{grid-template-columns:1fr}}
 
+/* apply form */
+#applydlg{border:0;border-radius:24px;padding:0;width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);background:var(--paper);color:var(--ink)}
+#applydlg::backdrop{background:rgba(10,14,22,.6);backdrop-filter:blur(6px)}
+#applyform{position:relative;padding:32px 28px 28px}
+#applyform h3{font-family:var(--serif);font-weight:900;font-size:30px;margin:0 0 6px}
+#applyform p{color:var(--mute);margin:0 0 18px}
+#applyform label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px;margin-bottom:14px}
+#applyform input:not([type=checkbox]),#applyform select,#applyform textarea{font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+#applyform :is(input,select,textarea):focus-visible{outline:3px solid var(--acc-hi);outline-offset:1px}
+#applyform .ck{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:14px;color:var(--mute)}
+#applyform .ck input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--acc)}
+#applyform .hp{position:absolute;left:-9999px}
+#applyform .err{color:#c0392b;font-weight:600;min-height:1em;margin:0 0 10px}
+#applyform .btn{width:100%;justify-content:center}
+#applyform .x{position:absolute;top:12px;inset-inline-end:12px;width:40px;height:40px;border:0;border-radius:50%;background:none;font-size:26px;color:var(--mute);cursor:pointer}
+#applyform .x:hover{background:var(--line)}
 /* reveal */
 .js .rv{opacity:0;transform:translateY(30px);transition:opacity .9s var(--ease),transform .9s var(--ease)}.js .rv.on{opacity:1;transform:none}
 
@@ -374,9 +390,34 @@ footer .wrap{display:grid;gap:10px}
   <div class="wrap in">
     <h2 class="rv">מעט משקיעים בשנה. <em>כל אחד מקבל אותי.</em></h2>
     <p class="rv">אני לוקח רק קומץ משקיעים, לעסקאות של עד 250 אלף דולר, כדי שאוכל ללוות כל אחד מהם באמת. ספרו לי בקצרה מה אתם מחפשים, ונקבע שיחה.</p>
-    <div class="acts rv"><a class="btn a" href="mailto:jonathan.fabin@gmail.com?subject=%D7%94%D7%92%D7%A9%D7%AA%20%D7%9E%D7%95%D7%A2%D7%9E%D7%93%D7%95%D7%AA%3A%20%D7%91%D7%99%D7%AA%20%D7%91%D7%90%D7%A8%D7%94%D7%B4%D7%91">להגשת מועמדות ←</a><a class="btn g" href="analyze.html">מחשבון העסקאות</a></div>
+    <div class="acts rv"><button class="btn a" type="button" data-apply>להגשת מועמדות ←</button><a class="btn g" href="analyze.html">מחשבון העסקאות</a></div>
   </div>
 </section>
+
+<dialog id="applydlg" aria-labelledby="applyh">
+  <form id="applyform" novalidate>
+    <button class="x" type="button" data-close aria-label="סגירה">×</button>
+    <div class="step1">
+      <h3 id="applyh">הגשת מועמדות</h3>
+      <p>כמה פרטים, ואחזור אליכם לשיחת היכרות קצרה.</p>
+      <label>שם מלא<input name="name" required autocomplete="name"></label>
+      <label>טלפון (וואטסאפ)<input name="phone" type="tel" required autocomplete="tel" dir="ltr" placeholder="050-0000000" pattern="[0-9+\-\s()]{9,}"></label>
+      <label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr"></label>
+      <label>סכום שאתם שוקלים להשקיע<select name="budget" required><option value="">בחרו</option><option>עד 100 אלף דולר</option><option>100 עד 175 אלף דולר</option><option>175 עד 250 אלף דולר</option><option>עדיין לא יודע</option></select></label>
+      <label>מתי תרצו לקנות?<select name="timing" required><option value="">בחרו</option><option>בשלושת החודשים הקרובים</option><option>בחצי השנה הקרובה</option><option>רק מתחיל לבדוק</option></select></label>
+      <label>משהו שחשוב שאדע? (לא חובה)<textarea name="notes" rows="3"></textarea></label>
+      <input name="_honey" type="text" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <label class="ck"><input name="consent" type="checkbox" required> אני מסכים/ה שיונתן פבין ייצור איתי קשר בטלפון, בוואטסאפ ובמייל בנוגע לתוכנית.</label>
+      <p class="err" role="alert"></p>
+      <button class="btn a" type="submit">שליחה ←</button>
+    </div>
+    <div class="step2" hidden>
+      <h3>הפרטים נקלטו. תודה!</h3>
+      <p>שלחתי לכם אישור למייל. אחזור אליכם תוך יומיים עסקים לתיאום שיחה.</p>
+      <button class="btn a" type="button" data-close>סגירה</button>
+    </div>
+  </form>
+</dialog>
 
 <footer><div class="wrap">
   <span>© יונתן פבין</span>
@@ -384,6 +425,28 @@ footer .wrap{display:grid;gap:10px}
 </div></footer>
 
 <script>
+// apply form: FormSubmit emails me the lead and auto-replies to the applicant.
+// ponytail: first submission sends FormSubmit's activation email; nothing arrives until it's clicked once.
+(() => {
+  const dlg = document.getElementById('applydlg'), f = document.getElementById('applyform'), err = f.querySelector('.err');
+  document.querySelectorAll('[data-apply], a[href="#apply"]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); dlg.showModal(); }));
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); err.textContent = '';
+    if (!f.checkValidity()) { const bad = f.querySelector(':invalid'); err.textContent = bad.type === 'checkbox' ? 'צריך לאשר יצירת קשר כדי שאוכל לחזור אליכם.' : 'בדקו את השדה: ' + bad.closest('label').firstChild.textContent.trim(); bad.focus(); return; }
+    const d = Object.fromEntries(new FormData(f)); if (d._honey) return;
+    const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'שולח…';
+    try {
+      const res = await fetch('https://formsubmit.co/ajax/jonathan.fabin@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ 'שם': d.name, 'טלפון': d.phone, email: d.email, 'תקציב': d.budget, 'מתי': d.timing, 'הערות': d.notes || '', _subject: 'מועמד חדש לתוכנית: ' + d.name, _template: 'table', _replyto: d.email,
+          _autoresponse: `שלום ${d.name},\n\nהפרטים שלך נקלטו בהצלחה. תודה שפנית!\nאחזור אליך תוך יומיים עסקים, בטלפון או בוואטסאפ, לתיאום שיחת היכרות קצרה.\n\nיונתן פבין` }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || j.success === 'false' || j.success === false) throw 0;
+      f.querySelector('.step1').hidden = true; f.querySelector('.step2').hidden = false;
+    } catch { err.textContent = 'השליחה נכשלה. נסו שוב בעוד רגע.'; }
+    finally { btn.disabled = false; btn.textContent = 'שליחה ←'; }
+  });
+})();
 // before/after sliders
 document.querySelectorAll('.ba input').forEach(r => {
   const f = r.closest('.ba'); const set = () => f.style.setProperty('--p', r.value + '%');
