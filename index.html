@@ -85,12 +85,48 @@ a{color:inherit;text-decoration:none}
 /* ---------- how (image steps) ---------- */
 .how{padding:var(--s6) 0}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
-.st{position:relative;border-radius:var(--r);overflow:hidden;background:#ddd}
-.st{aspect-ratio:3/4;margin:0}
-.st img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
-.st:hover img{transform:scale(1.05)}
-.st b{position:absolute;bottom:0;inset-inline:0;padding:50px 20px 18px;background:linear-gradient(transparent,rgba(10,18,32,.8));color:#fff;font-family:var(--serif);font-size:clamp(22px,2vw,30px);font-weight:900;line-height:1.1}
-.st b small{display:block;font-family:var(--sans);font-size:14px;font-weight:400;opacity:.85;margin-top:6px}
+.st{position:relative;margin:0;border-radius:var(--r);background:#fff;border:1px solid var(--line);padding:14px 14px 20px;transition:transform .4s var(--ease),box-shadow .4s var(--ease);cursor:default}
+.st:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(20,41,74,.45)}
+.st figcaption{padding:16px 6px 0}
+.st b{display:block;font-family:var(--serif);font-size:clamp(22px,2vw,28px);font-weight:900;line-height:1.1}
+.st small{display:block;color:var(--mute);font-size:15px;margin-top:6px;line-height:1.45}
+/* illustrations */
+.ill{display:block;width:100%;height:auto;background:#f3ede3;border-radius:14px}
+.ill *{fill:none;stroke:var(--navy);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ill .h path,.ill .board{fill:#fff}
+.ill .gr{stroke:#cfc5b4}
+.ill text{fill:#fff;stroke:none;font:700 13px var(--sans)}
+.ill .h,.ill .mag,.ill .key,.ill .badge,.ill .roller,.ill .plate,.ill .spark,.ill .paint{transition:all .6s var(--ease);transform-box:fill-box}
+/* find: magnifier scans, stops on the middle house */
+.ill .mag{transform:translate(50px,96px)}
+.ill .mag circle{fill:rgba(240,138,44,.12)}
+.st:hover .ill .mag,.st.play .ill .mag{animation:scan 1.8s var(--ease) forwards}
+@keyframes scan{0%{transform:translate(50px,96px)}45%{transform:translate(190px,96px)}100%{transform:translate(120px,96px)}}
+.st:hover .ill .pick path,.st.play .ill .pick path{fill:var(--acc-hi);transition-delay:1.2s}
+/* check: ticks draw in */
+.ill .tick{stroke:#0f9d58;stroke-width:4;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .5s ease}
+.st:hover .ill .tick,.st.play .ill .tick{stroke-dashoffset:0}
+.st:hover .ill .t2,.st.play .ill .t2{transition-delay:.35s}.st:hover .ill .t3,.st.play .ill .t3{transition-delay:.7s}
+.ill .clip{fill:var(--navy)}
+/* transfer: key goes in, badge pops */
+.ill .key{transform:translate(190px,122px)}
+.st:hover .ill .key,.st.play .ill .key{transform:translate(126px,122px) rotate(0deg)}
+.ill .badge{transform:scale(0);transform-origin:center}
+.ill .badge rect{fill:#0f9d58;stroke:none}
+.st:hover .ill .badge,.st.play .ill .badge{transform:scale(1);transition-delay:.6s}
+.st:hover .ill .door,.st.play .ill .door{fill:var(--acc-hi);transition:fill .4s .5s}
+/* ready: roller paints the wall, sign swings, sparkle */
+.ill .paint{stroke:none;fill:var(--acc-hi);opacity:.35;transform:scaleX(0);transform-origin:left}
+.st:hover .ill .paint,.st.play .ill .paint{transform:scaleX(1);transition-duration:1.2s}
+.ill .roller{transform:translate(44px,66px)}
+.ill .roller rect{fill:var(--acc-hi)}
+.st:hover .ill .roller,.st.play .ill .roller{transform:translate(118px,66px);transition-duration:1.2s}
+.ill .plate rect{fill:var(--navy)}
+.ill .plate{transform-origin:top center}
+.st:hover .ill .plate,.st.play .ill .plate{animation:swing 1.4s ease .3s}
+@keyframes swing{25%{transform:rotate(8deg)}50%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+.ill .spark{stroke:none;fill:var(--acc-hi);transform:scale(0)}
+.st:hover .ill .spark,.st.play .ill .spark{transform:scale(1);transition-delay:1s}
 .sheet{margin-top:var(--s4);display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);align-items:center;background:#fff;border:1px solid var(--line);border-radius:28px;padding:var(--s4)}
 .sheet h3{font-family:var(--serif);font-size:clamp(26px,2.6vw,38px);margin:0 0 10px;line-height:1.1}
 .sheet p{color:var(--mute);margin:0 0 var(--s3)}
@@ -181,7 +217,7 @@ footer .wrap{display:grid;gap:10px}
   .hero .in,.me .in,.sheet{grid-template-columns:1fr}
   .hero{padding-top:110px}
   .quotes{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr 1fr}.st{aspect-ratio:4/5}
+  .steps{grid-template-columns:1fr 1fr}
   .gal .w6,.gal .w8,.gal .w4{grid-column:span 12}.ph,.ph.w8{min-height:260px}
   .reels{grid-template-columns:1fr 1fr}.reel.wide{grid-column:span 2}
   .me .por{max-width:420px;transform:none}
@@ -252,10 +288,21 @@ footer .wrap{display:grid;gap:10px}
     <span class="eb">איך זה עובד</span>
     <h2 class="h2 rv">אתם רואים רק עסקה שכבר עברה בדיקה.</h2>
     <div class="steps">
-      <figure class="st rv"><img src="img/briarcliff-rd-before-exterior.jpg" alt="בית לפני רכישה" loading="lazy"><b>אני מוצא<small>מסננים הרבה בתים כדי למצוא אחד</small></b></figure>
-      <figure class="st rv"><img src="img/locksley-dr-onsite-construction.jpg" alt="בית בעבודות באתר" loading="lazy"><b>בודק<small>הצוות שלי בשטח: ביקור, בודק מקצועי, הצעת קבלן</small></b></figure>
-      <figure class="st rv"><img src="img/sb-fabin-flip-after-exterior.jpg" alt="בית להשכרה" loading="lazy"><b>עובר אליכם<small>רק אם עומד בתוכנית העסקית. בבעלות מלאה שלכם</small></b></figure>
-      <figure class="st rv"><img src="img/sb-fabin-flip-after-living.jpg" alt="בית מוכן להשכרה" loading="lazy"><b>מכינים להשכרה<small>אחרי הקנייה: אם צריך שיפוץ קטן, אני מלווה אתכם בהכנת הבית. ושנה של ליווי: חברה, בנק, ביטוח, חברת ניהול</small></b></figure>
+      <figure class="st rv"><svg class="ill" viewBox="0 0 240 170" aria-hidden="true"><line class="gr" x1="10" y1="140" x2="230" y2="140"/><g class="h " transform="translate(24 0)"><path d="M0 140V102L26 80L52 102V140Z"/><rect x="19" y="116" width="14" height="24"/><rect x="6" y="106" width="9" height="9"/><rect x="37" y="106" width="9" height="9"/></g><g class="h pick" transform="translate(94 0)"><path d="M0 140V102L26 80L52 102V140Z"/><rect x="19" y="116" width="14" height="24"/><rect x="6" y="106" width="9" height="9"/><rect x="37" y="106" width="9" height="9"/></g><g class="h " transform="translate(164 0)"><path d="M0 140V102L26 80L52 102V140Z"/><rect x="19" y="116" width="14" height="24"/><rect x="6" y="106" width="9" height="9"/><rect x="37" y="106" width="9" height="9"/></g>
+  <g class="mag"><circle cx="0" cy="0" r="20"/><line x1="14" y1="14" x2="30" y2="30"/></g></svg><figcaption><b>אני מוצא</b><small>מסננים הרבה בתים כדי למצוא אחד</small></figcaption></figure>
+      <figure class="st rv"><svg class="ill" viewBox="0 0 240 170" aria-hidden="true"><rect class="board" x="70" y="18" width="100" height="134" rx="10"/><rect class="clip" x="98" y="10" width="44" height="16" rx="5"/>
+  <g class="row"><rect class="box" x="84" y="44" width="16" height="16" rx="3"/><line x1="108" y1="52" x2="156" y2="52"/><path class="tick t1" d="M87 52l5 5 9-11"/></g>
+  <g class="row"><rect class="box" x="84" y="76" width="16" height="16" rx="3"/><line x1="108" y1="84" x2="150" y2="84"/><path class="tick t2" d="M87 84l5 5 9-11"/></g>
+  <g class="row"><rect class="box" x="84" y="108" width="16" height="16" rx="3"/><line x1="108" y1="116" x2="154" y2="116"/><path class="tick t3" d="M87 116l5 5 9-11"/></g></svg><figcaption><b>בודק</b><small>הצוות שלי בשטח: ביקור, בודק מקצועי, הצעת קבלן</small></figcaption></figure>
+      <figure class="st rv"><svg class="ill" viewBox="0 0 240 170" aria-hidden="true"><line class="gr" x1="30" y1="140" x2="210" y2="140"/>
+  <g class="h big"><path d="M60 140V88L110 50L160 88V140Z"/><rect class="door" x="98" y="104" width="24" height="36"/><circle class="hole" cx="117" cy="122" r="2.5"/></g>
+  <g class="key"><circle cx="0" cy="0" r="9"/><line x1="9" y1="0" x2="34" y2="0"/><line x1="28" y1="0" x2="28" y2="7"/><line x1="22" y1="0" x2="22" y2="6"/></g>
+  <g class="badge"><rect x="150" y="38" width="62" height="28" rx="14"/><text x="181" y="57" text-anchor="middle">שלכם</text></g></svg><figcaption><b>עובר אליכם</b><small>רק אם עומד בתוכנית העסקית. בבעלות מלאה שלכם</small></figcaption></figure>
+      <figure class="st rv"><svg class="ill" viewBox="0 0 240 170" aria-hidden="true"><line class="gr" x1="20" y1="140" x2="220" y2="140"/>
+  <g class="h big"><path d="M40 140V90L90 52L140 90V140Z"/><rect class="paint" x="44" y="92" width="92" height="48"/><rect x="80" y="108" width="20" height="32"/></g>
+  <g class="roller"><rect x="0" y="0" width="22" height="10" rx="4"/><line x1="11" y1="10" x2="11" y2="26"/></g>
+  <g class="sign"><line x1="186" y1="140" x2="186" y2="92"/><line x1="186" y1="96" x2="168" y2="96"/><g class="plate"><rect x="150" y="100" width="58" height="26" rx="4"/><text x="179" y="118" text-anchor="middle">להשכרה</text></g></g>
+  <g class="spark"><path d="M200 50l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g></svg><figcaption><b>מכינים להשכרה</b><small>אחרי הקנייה: אם צריך שיפוץ קטן, אני מלווה אתכם בהכנת הבית. ושנה של ליווי: חברה, בנק, ביטוח, חברת ניהול</small></figcaption></figure>
     </div>
     <div class="sheet rv">
       <div>
@@ -350,6 +397,7 @@ if ('IntersectionObserver' in window && !/still/.test(location.search)) {
   document.documentElement.classList.add('js');
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  if (!matchMedia('(hover: hover)').matches) { const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('play'); so.unobserve(e.target); } }), { threshold: .6 }); document.querySelectorAll('.st').forEach(el => so.observe(el)); }
   const vo = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }), { threshold: .3 });
   document.querySelectorAll('video').forEach(v => vo.observe(v));
   setTimeout(() => document.querySelectorAll('.rv:not(.on)').forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('on'); }), 1500);
