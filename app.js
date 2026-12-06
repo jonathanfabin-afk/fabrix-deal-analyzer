@@ -1,4 +1,4 @@
-import * as C from './calc.js';
+import * as C from './calc.js?v=4';
 
 // ---------- field schema ----------
 // [id, label, default, kind ($ % n yr mo sel chk), hint?]
