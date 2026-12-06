@@ -31,7 +31,6 @@ const GROUPS = [
     ['didInspect', 'בדיקה מקצועית (דוח מצורף)', false, 'chk'],
     ['didBid', 'הצעת מחיר מקבלן לשיפוץ', false, 'chk'],
     ['didRent', 'שכירות שוק אומתה מול חברת ניהול', false, 'chk'],
-    ['sheetLang', 'שפת דף העסקה', 'he', 'sel', '', [['he', 'עברית'], ['en', 'English']]],
   ]},
   { t: 'הכנסות', types: 'rental brrrr resale', f: [
     ['rent', 'שכירות חודשית', 1350, '$'],
@@ -48,8 +47,8 @@ const GROUPS = [
     ['capexPct', 'רזרבה להחלפות גדולות (% מהשכירות)', 5, '%', 'גג, מיזוג, דוד מים'],
   ]},
   { t: 'מימון', types: 'rental resale', f: [
-    ['financing', 'סוג', 'cash', 'sel', '', [['cash', 'מזומן מלא'], ['loan', 'הלוואה (בנק / DSCR)'], ['seller', 'מימון מהמוכר']]],
-    ['downPct', 'הון עצמי', 25, '%'],
+    ['financing', 'סוג מימון', 'cash', 'sel', '', [['cash', 'מזומן מלא'], ['loan', 'הלוואה (בנק / DSCR)'], ['seller', 'מימון מהמוכר']]],
+    ['downPct', 'מקדמה (% מהמחיר)', 25, '%'],
     ['rate', 'ריבית', 7.5, '%'],
     ['years', 'תקופה (שנים)', 30, 'n'],
     ['points', 'עמלת פתיחה (נקודות)', 0, '%'],
@@ -99,7 +98,8 @@ const SHOW = {
   hmRate: s => s.hmPct > 0, hmPoints: s => s.hmPct > 0,
   flipRehabPct: s => s.flipLoanPct > 0, flipRate: s => s.flipLoanPct > 0, flipPoints: s => s.flipLoanPct > 0,
 };
-const TYPES = { rental: 'קנייה להשכרה', brrrr: 'BRRRR', flip: 'פליפ', resale: 'עסקה למשקיע' };
+const TYPES = { rental: 'קנייה להשכרה', brrrr: 'שיפוץ ומחזור', flip: 'פליפ', resale: 'עסקה למשקיע' };
+const PTYPE = { 'Single Family': 'בית פרטי', 'Multi-Family': 'רב משפחתי', Condo: 'דירה בבניין', Townhouse: 'בית טורי', Manufactured: 'בית טרומי', Apartment: 'דירה', Land: 'מגרש' };
 
 const DEFAULTS = {};
 GROUPS.forEach(g => g.f.forEach(([id, , d]) => { if (!(id in DEFAULTS)) DEFAULTS[id] = d; }));
@@ -205,18 +205,29 @@ function opTable(r) {
     ${row('החזר הלוואה', usd(-r.debt))}${row('תזרים (שנה)', usd(r.cf), 'tot')}</table>`;
 }
 
+// Loan or seller financing: terms + yearly amortization (cut at the balloon, if any).
+function financeCard(v, r, price) {
+  if (!r.loanAmt) return '';
+  const seller = v.financing === 'seller', am = C.amortization(r.loanAmt, v.rate, v.years * 12, v.interestOnly);
+  const last = r.balloonMonths ? Math.min(v.years, r.balloonMonths / 12) : v.years, yearly = [];
+  for (let y = 1; y <= last; y++) {
+    const s = am.slice((y - 1) * 12, y * 12); if (!s.length) break;
+    yearly.push({ y, int: s.reduce((a, x) => a + x.int, 0), prin: s.reduce((a, x) => a + x.prin, 0), end: s.at(-1).end });
+  }
+  return `<section class="card fin"><h3>${seller ? 'מימון מהמוכר' : 'הלוואה'}</h3><table class="t">
+    ${price != null ? row('מקדמה', `${usd(price - r.loanAmt)} <small>(${ISO(v.downPct + '%')})</small>`) : ''}${row(seller ? 'סכום שהמוכר מממן' : 'סכום ההלוואה', usd(r.loanAmt))}
+    ${row('ריבית', ISO(v.rate + '%'))}${row('פריסה', `${v.years} שנים${v.interestOnly ? ', ריבית בלבד' : ''}`)}
+    ${row('החזר חודשי', usd(r.pay), 'tot')}${r.balloonUpb ? row(`תשלום בלון בסוף שנה ${v.balloonYears}`, usd(r.balloonUpb), 'sub') : ''}</table>
+    ${seller ? `<p class="note">המוכר מקבל את המחיר בתשלומים, במקום בנק. ${r.balloonUpb ? `בסוף שנה ${v.balloonYears} יתרת החוב (${usd(r.balloonUpb)}) נפרעת בבת אחת, בדרך כלל במחזור להלוואה בנקאית.` : 'בלי בלון: התשלומים נמשכים עד סוף הפריסה.'}</p>` : ''}
+    <details open><summary>לוח סילוקין לפי שנה</summary><div class="scroll"><table class="t num"><tr><th>שנה</th><th>ריבית</th><th>קרן</th><th>יתרת חוב</th></tr>
+      ${yearly.map(y => `<tr><td>${y.y}</td><td>${usd(y.int)}</td><td>${usd(y.prin)}</td><td>${usd(y.end)}</td></tr>`).join('')}
+      ${r.balloonUpb ? `<tr class="tot"><td>בלון</td><td></td><td>${usd(r.balloonUpb)}</td><td>${usd(0)}</td></tr>` : ''}</table></div></details></section>`;
+}
+
 function renderRental(v) {
   const r = C.rental(v);
   const offerTarget = S.offer ?? { metric: 'coc', target: 8 };
   const best = C.maxOffer(v, offerTarget.metric, offerTarget.metric === 'cf' ? offerTarget.target : offerTarget.target / 100);
-  const yearly = [];
-  if (r.loanAmt > 0) {
-    const am = C.amortization(r.loanAmt, v.rate, v.years * 12, v.interestOnly);
-    for (let y = 1; y <= v.years; y++) {
-      const s = am.slice((y - 1) * 12, y * 12); if (!s.length) break;
-      yearly.push({ y, int: s.reduce((a, x) => a + x.int, 0), prin: s.reduce((a, x) => a + x.prin, 0), end: s.at(-1).end });
-    }
-  }
   let partnersHtml = '';
   if (v.partnersOn) {
     const p = C.partners(r.cashIn, r.cf, v);
@@ -230,14 +241,14 @@ function renderRental(v) {
     <div class="kpis">
       ${kpi('תזרים חודשי', usd(r.cf / 12), tone(r.cf > 100 * 12, r.cf > 0))}
       ${kpi('תשואה על ההון', pct(r.coc), tone(r.coc >= 0.08, r.coc > 0))}
-      ${kpi('Cap rate', pct(r.capRate), tone(r.capRate >= 0.08, r.capRate >= 0.06))}
+      ${kpi('תשואה נטו (Cap rate)', pct(r.capRate), tone(r.capRate >= 0.08, r.capRate >= 0.06))}
       ${kpi('הון עצמי ביום הראשון', usd(r.equity), tone(r.belowArv >= 0.15, r.equity > 0))}
     </div>
     <section class="card"><h3>בדיקות מהירות</h3>${checks([
       [r.cf > 0, `תזרים חיובי (${usd(r.cf / 12)} לחודש)`],
       [r.belowArv >= 0.15, `העלות הכוללת ${pct(r.belowArv)} מתחת לשווי (יעד: ${ISO('15%+')})`],
       [r.onePct >= 0.01, `השכירות היא ${pct(r.onePct, 2)} ממחיר + שיפוץ (כלל ה-${ISO('1%')})`],
-      ...(r.dscr != null ? [[r.dscr >= 1.25, `DSCR ${ISO(num(r.dscr))} (מלווים רוצים ${ISO('1.25+')})`]] : []),
+      ...(r.dscr != null ? [[r.dscr >= 1.25, `יחס כיסוי חוב (DSCR) ${ISO(num(r.dscr))} (מלווים רוצים ${ISO('1.25+')})`]] : []),
       [r.breakEvenOcc <= 0.85, `תפוסת איזון ${pct(r.breakEvenOcc)}`],
     ])}</section>
     <section class="card"><h3>כמה כסף נכנס</h3><table class="t">
@@ -245,10 +256,10 @@ function renderRental(v) {
       ${row('שיפוץ', usd(v.rehab))}${row('סגירה + בדיקה + אחר', usd(v.closing + v.inspection + v.otherCosts))}
       ${v.acqFee ? row('דמי איתור', usd(v.acqFee)) : ''}${r.points ? row('עמלת פתיחה', usd(r.points)) : ''}
       ${row('סך ההון שלכם', usd(r.cashIn), 'tot')}${row('עלות כוללת', usd(r.allIn))}</table>
-      ${r.loanAmt ? `<p class="note">החזר חודשי <b>${usd(r.pay)}</b>${r.balloonUpb ? ` · בלון לתשלום אחרי ${v.balloonYears} שנים: <b>${usd(r.balloonUpb)}</b>` : ''}</p>` : ''}
     </section>
+    ${financeCard(v, r, v.price)}
     <section class="card"><h3>תפעול (שנה ראשונה)</h3>${opTable(r)}
-      <p class="note">GRM ${ISO(num(r.grm, 1))} · Cap rate על העלות הכוללת ${pct(r.capOnCost)}</p></section>
+      <p class="note">מכפיל שכירות ${ISO(num(r.grm, 1))} · תשואה נטו על העלות הכוללת ${pct(r.capOnCost)}</p></section>
     ${stressCard(v)}
     <section class="card priv"><h3>הצעה מקסימלית</h3>
       <div class="offer">המחיר הגבוה ביותר שעדיין נותן
@@ -258,12 +269,10 @@ function renderRental(v) {
       ${best != null ? `<button class="pill a sm" data-use="${Math.floor(best)}">השתמשו במחיר הזה</button>` : ''}
     </section>
     <section class="card"><h3>תחזית ל-${v.holdYears} שנים</h3>
-      <div class="kpis three">${kpi('IRR', r.irr == null ? '—' : pct(r.irr), tone(r.irr >= 0.12, r.irr > 0))}${kpi('רווח כולל', usd(r.totalProfit))}${kpi('מכפיל הון', r.cashIn > 0 ? num((r.totalProfit + r.cashIn) / r.cashIn) + 'x' : '—')}</div>
+      <div class="kpis three">${kpi('תשואה שנתית (IRR)', r.irr == null ? '—' : pct(r.irr), tone(r.irr >= 0.12, r.irr > 0))}${kpi('רווח כולל', usd(r.totalProfit))}${kpi('מכפיל הון', r.cashIn > 0 ? num((r.totalProfit + r.cashIn) / r.cashIn) + 'x' : '—')}</div>
       <div class="scroll"><table class="t num"><tr><th>שנה</th><th>NOI</th><th>תזרים</th><th>שווי</th><th>הלוואה</th><th>הון עצמי</th></tr>
       ${r.proj.map(p => `<tr><td>${p.y}</td><td>${usd(p.noi)}</td><td>${usd(p.cf)}</td><td>${usd(p.value)}</td><td>${usd(p.bal)}</td><td>${usd(p.equity)}</td></tr>`).join('')}</table></div>
       <p class="note">מכירה בסוף שנה ${v.holdYears}, לפי השווי עם עליית ערך של ${ISO(v.appreciation + '%')} לשנה, פחות ${ISO(v.sellPct + '%')} עלויות מכירה.</p></section>
-    ${yearly.length ? `<section class="card"><details><summary>לוח סילוקין לפי שנה</summary><div class="scroll"><table class="t num"><tr><th>שנה</th><th>ריבית</th><th>קרן</th><th>יתרה</th></tr>
-      ${yearly.map(y => `<tr><td>${y.y}</td><td>${usd(y.int)}</td><td>${usd(y.prin)}</td><td>${usd(y.end)}</td></tr>`).join('')}</table></div></details></section>` : ''}
     ${partnersHtml}`;
 }
 
@@ -279,7 +288,7 @@ function renderBrrrr(v) {
     <section class="card"><h3>בדיקות מהירות</h3>${checks([
       [r.cashLeft <= 0, r.cashLeft <= 0 ? `כל ההון חוזר, ועוד ${usd(-r.cashLeft)}` : `${usd(r.cashLeft)} נשארים בעסקה`],
       [r.cf > 0, `תזרים חיובי אחרי המחזור (${usd(r.cf / 12)} לחודש)`],
-      [r.dscr >= 1.25, `DSCR ${ISO(num(r.dscr))} (מלווי DSCR רוצים ${ISO('1.25+')})`],
+      [r.dscr >= 1.25, `יחס כיסוי חוב (DSCR) ${ISO(num(r.dscr))} (מלווים רוצים ${ISO('1.25+')})`],
     ])}</section>
     <section class="card"><h3>שלב 1: קנייה ושיפוץ</h3><table class="t">
       ${row('מחיר + שיפוץ + סגירה + אחר', usd(v.price + v.rehab + v.closing + v.inspection + v.otherCosts + v.acqFee))}
@@ -290,7 +299,8 @@ function renderBrrrr(v) {
       ${row(`הלוואה חדשה (${ISO(v.refiLtv + '%')} מ-${usd(v.arv)})`, usd(r.newLoan))}${row('עלויות מחזור', usd(-v.refiCosts))}
       ${r.hm ? row('פירעון הלוואת הגישור', usd(-r.hm)) : ''}${row('כסף שחוזר אליכם', usd(r.cashOut), 'sub')}
       ${row('הון שנשאר בעסקה', usd(r.cashLeft), 'tot')}</table>
-      <p class="note">החזר חדש <b>${usd(r.pay)}</b> לחודש · Cap rate על השווי ${pct(r.capRate)}</p></section>
+      <p class="note">החזר חדש <b>${usd(r.pay)}</b> לחודש · תשואה נטו על השווי ${pct(r.capRate)}</p></section>
+    ${financeCard({ ...v, financing: 'loan', rate: v.refiRate, years: v.refiYears, interestOnly: false }, { loanAmt: r.newLoan, pay: r.pay }, null).replace('<h3>הלוואה</h3>', '<h3>הלוואת המחזור</h3>')}
     <section class="card"><h3>שלב 3: השכרה</h3>${opTable({ ...r, ...C.rental({ ...v, financing: 'loan', price: r.newLoan, downPct: 0, rate: v.refiRate, years: v.refiYears, points: 0, interestOnly: false }) })}</section>`;
 }
 
@@ -320,20 +330,6 @@ function renderFlip(v) {
       ${best != null ? `<button class="pill a sm" data-use="${Math.floor(best)}">השתמשו במחיר הזה</button>` : ''}</section>`;
 }
 
-const SHEET = {
-  en: { title: 'Investor deal sheet', arv: 'After-repair value (ARV)', price: 'Your price, all-in', equity: 'Equity on day 1', below: p => `${p} below value`,
-    cf: 'Estimated cash flow / month', cap: 'Cap rate on your price', done: 'What was done before you saw this deal',
-    neg: (a, c) => `Negotiated the price: asking ${a}, agreed ${c}`, visit: 'Our local team visited the property', inspect: 'Professional inspection (report attached)',
-    bid: 'Contractor bid for the rehab', rent: r => `Market rent verified: ${r}/mo`, set: (c, b) => `Price set so the numbers work: cap rate ${c}, ${b} below value`,
-    how: t => `How we got to ${t}`, purchase: 'Purchase', rehab: 'Rehab', closings: 'Closing costs', fee: 'Our acquisition fee', total: 'Total',
-    fine: 'Estimates based on the information available today. Verify before you buy.' },
-  he: { title: 'דף עסקה למשקיע', arv: 'שווי אחרי שיפוץ (ARV)', price: 'המחיר שלך, כולל הכול', equity: 'הון עצמי ביום הראשון', below: p => `${p} מתחת לשווי`,
-    cf: 'תזרים חודשי משוער', cap: 'Cap rate על המחיר שלך', done: 'מה נעשה לפני שראית את העסקה',
-    neg: (a, c) => `משא ומתן על המחיר: מבוקש ${a}, סוכם ${c}`, visit: 'הצוות שלנו בשטח ביקר בנכס', inspect: 'בדיקה מקצועית (דוח מצורף)',
-    bid: 'הצעת מחיר מקבלן לשיפוץ', rent: r => `שכירות שוק אומתה: ${r} לחודש`, set: (c, b) => `המחיר נקבע כך שהמספרים עובדים: cap rate ${c}, ${b} מתחת לשווי`,
-    how: t => `איך הגענו ל-${t}`, purchase: 'רכישה', rehab: 'שיפוץ', closings: 'עלויות סגירה', fee: 'דמי האיתור שלי', total: 'סה"כ',
-    fine: 'הערכות לפי המידע הקיים היום. יש לאמת לפני רכישה.' },
-};
 
 function stressCard(v) {
   const rows = C.stress(v);
@@ -344,25 +340,28 @@ function stressCard(v) {
 const STRESS = { 'Rent 10% lower': 'השכירות נמוכה ב-10%', 'Vacancy +5 points': 'תקופות ריקות גבוהות ב-5 נקודות', 'Rehab 20% over budget': 'השיפוץ חורג ב-20%', 'Rate +1 point': 'הריבית עולה בנקודה', 'All of the above': 'כל אלה ביחד' };
 
 function renderResale(v) {
-  const r = C.resale(v), b = r.buyer, L = SHEET[v.sheetLang] || SHEET.en;
+  const r = C.resale(v), b = r.buyer;
   const done = [
-    r.negotiated > 0 && L.neg(usd(v.asking), usd(v.contract)),
-    v.didVisit && L.visit, v.didInspect && L.inspect, v.didBid && L.bid, v.didRent && L.rent(usd(v.rent)),
-    L.set(pct(b.capOnCost), pct(r.belowArv)),
+    r.negotiated > 0 && `משא ומתן על המחיר: מבוקש ${usd(v.asking)}, סוכם ${usd(v.contract)}`,
+    v.didVisit && 'הצוות שלנו בשטח ביקר בנכס', v.didInspect && 'בדיקה מקצועית (דוח מצורף)', v.didBid && 'הצעת מחיר מקבלן לשיפוץ',
+    v.didRent && `שכירות שוק אומתה: ${usd(v.rent)} לחודש`,
+    `המחיר נקבע כך שהמספרים עובדים: תשואה נטו ${pct(b.capOnCost)}, ${pct(r.belowArv)} מתחת לשווי`,
   ].filter(Boolean);
-  const sheet = `<div dir="${v.sheetLang === 'he' ? 'rtl' : 'ltr'}" lang="${v.sheetLang}"><h3>${L.title}</h3>
+  const fin = b.loanAmt ? `${row(v.financing === 'seller' ? 'מימון מהמוכר' : 'הלוואה', `${usd(b.loanAmt)} <small>(${ISO(v.rate + '%')}, ${v.years} שנים)</small>`)}
+      ${row('החזר חודשי', usd(b.pay))}${b.balloonUpb ? row(`בלון בסוף שנה ${v.balloonYears}`, usd(b.balloonUpb)) : ''}${row('הון שתצטרכו להביא', usd(b.cashIn), 'sub')}` : '';
+  const sheet = `<h3>דף עסקה למשקיע</h3>
     ${S.address ? `<p class="addr" dir="ltr">${esc(S.address)}</p>` : ''}
     <table class="t sheet">
-      ${row(L.arv, usd(v.arv))}
-      ${row(L.price, usd(r.buyerAllIn))}
-      ${row(L.equity, `${usd(r.equity)} <small>(${L.below(pct(r.belowArv))})</small>`, 'tot')}
-      ${row(L.cf, usd(b.cf / 12))}${row(L.cap, pct(b.capOnCost))}</table>
-    <h4>${L.done}</h4>
+      ${row('שווי אחרי שיפוץ (ARV)', usd(v.arv))}
+      ${row('המחיר שלך, כולל הכול', usd(r.buyerAllIn))}
+      ${row('הון עצמי ביום הראשון', `${usd(r.equity)} <small>(${pct(r.belowArv)} מתחת לשווי)</small>`, 'tot')}
+      ${fin}${row('תזרים חודשי משוער', usd(b.cf / 12))}${row('תשואה נטו (Cap rate) על המחיר שלך', pct(b.capOnCost))}</table>
+    <h4>מה נעשה לפני שראית את העסקה</h4>
     <ul class="checks">${done.map(t => `<li class="ok">${t}</li>`).join('')}</ul>
-    <h4>${L.how(usd(r.buyerAllIn))}</h4>
-    <table class="t">${row(L.purchase, usd(v.contract))}${row(L.rehab, usd(v.rehab))}${row(L.closings, usd(r.yourCosts + v.buyerClosing))}
-      ${row(L.fee, usd(v.margin))}${row(L.total, usd(r.buyerAllIn), 'tot')}</table>
-    <p class="note">${L.fine}</p></div>`;
+    <h4>איך הגענו ל-${usd(r.buyerAllIn)}</h4>
+    <table class="t">${row('רכישה', usd(v.contract))}${row('שיפוץ', usd(v.rehab))}${row('עלויות סגירה', usd(r.yourCosts + v.buyerClosing))}
+      ${row('דמי האיתור שלי', usd(v.margin))}${row('סה"כ', usd(r.buyerAllIn), 'tot')}</table>
+    <p class="note">הערכות לפי המידע הקיים היום. יש לאמת לפני רכישה.</p>`;
   return `
     <div class="kpis">
       ${kpi('הרווח שלי', usd(r.yourProfit), tone(r.yourProfit >= 10000, r.yourProfit > 0), 'priv')}
@@ -370,10 +369,10 @@ function renderResale(v) {
       ${kpi('מתחת לשווי', pct(r.belowArv), tone(r.passes, r.belowArv > 0))}
       ${kpi('תזרים חודשי למשקיע', usd(b.cf / 12), tone(b.cf > 1200, b.cf > 0))}
     </div>
-    <section class="card priv"><h3>Quick checks</h3>${checks([
+    <section class="card priv"><h3>בדיקות מהירות</h3>${checks([
       [r.passes, `המשקיע קונה ${pct(r.belowArv)} מתחת לשווי (ההבטחה שלך: ${ISO(v.targetBelowArv + '%+')})`],
       [v.contract <= r.maxContract, `מחיר רכישה מקסימלי שעומד בהבטחה: ${usd(r.maxContract)}`],
-      [b.cf > 0, `תזרים למשקיע ${usd(b.cf / 12)} לחודש, cap rate על העלות הכוללת ${pct(b.capOnCost)}`],
+      [b.cf > 0, `תזרים למשקיע ${usd(b.cf / 12)} לחודש, תשואה נטו על העלות הכוללת ${pct(b.capOnCost)}`],
     ])}${r.passes ? '' : '<p class="note warn">מתחת להבטחה: לנהל משא ומתן מחדש, להוריד את דמי האיתור, או לא להציע את העסקה.</p>'}</section>
     <section class="card priv"><h3>הצד שלי</h3><table class="t">
       ${row('מחיר הרכישה', usd(v.contract))}${r.yourCosts ? row(v.exit === 'double' ? 'שתי סגירות' : 'סגירת הסבה', usd(r.yourCosts)) : ''}
@@ -382,6 +381,7 @@ function renderResale(v) {
     <section class="card dealsheet">${sheet}
       <button class="pill g sm pdfbtn" type="button">הורדת PDF</button></section>
     ${stressCard({ ...v, price: r.buyerPrice, closing: v.buyerClosing, inspection: 0, otherCosts: 0, acqFee: 0 })}
+    ${financeCard(v, b, r.buyerPrice)}
     <section class="card"><h3>מספרי התפעול של המשקיע</h3>${opTable(b)}</section>`;
 }
 
@@ -531,7 +531,7 @@ function renderProp() {
   const comps = (val?.comparables || []).slice(0, 5);
   host.hidden = false;
   host.innerHTML = `<div class="ph"><div><h3>${esc(S.address)}</h3>
-      <div class="facts">${fact('חדרי שינה', p.bedrooms)}${fact('חדרי רחצה', p.bathrooms)}${fact('רגל רבוע', p.squareFootage?.toLocaleString('en-US'))}${fact('שנת בנייה', p.yearBuilt)}${fact('סוג', p.propertyType)}
+      <div class="facts">${fact('חדרי שינה', p.bedrooms)}${fact('חדרי רחצה', p.bathrooms)}${fact('רגל רבוע', p.squareFootage?.toLocaleString('en-US'))}${fact('שנת בנייה', p.yearBuilt)}${fact('סוג', PTYPE[p.propertyType] || p.propertyType)}
       ${fact('מכירה אחרונה', p.lastSalePrice ? usd(p.lastSalePrice) + (p.lastSaleDate ? ' · ' + p.lastSaleDate.slice(0, 10) : '') : '')}
       ${fact('מוצע למכירה', listing?.price ? usd(listing.price) + (listing.daysOnMarket != null ? ` · ${listing.daysOnMarket} ימים` : '') : '')}
       ${fact('טווח שווי', val?.priceRangeLow ? usd(val.priceRangeLow) + ' – ' + usd(val.priceRangeHigh) : '')}
