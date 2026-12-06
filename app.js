@@ -434,7 +434,7 @@ async function downloadPdf(btn) {
   finally { document.body.classList.remove('pdf'); if (!wasView) document.body.classList.remove('view'); btn.textContent = label; btn.disabled = false; }
 }
 function setViewHeader() {
-  $('#vtitle').textContent = S.address || TYPES[S.type];
+  $('#vtitle').textContent = S.address ? ISO(S.address) : TYPES[S.type];
   $('#vmeta').textContent = TYPES[S.type] + ' · ' + new Date(S.at || Date.now()).toLocaleDateString('he-IL', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
