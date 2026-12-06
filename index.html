@@ -52,7 +52,7 @@ a{color:inherit;text-decoration:none}
 .hero .eb{color:var(--acc-hi)}
 .hero p.sub{font-size:clamp(18px,1.6vw,22px);max-width:34ch;opacity:.9;margin:0 0 var(--s4)}
 .acts{display:flex;gap:12px;flex-wrap:wrap}
-.trust{margin-top:var(--s4);display:flex;align-items:center;gap:14px;font-size:15px;opacity:.85}
+.trust{margin-top:var(--s4);display:flex;align-items:center;gap:14px;font-size:15px;opacity:.85}.trust span{min-width:0}
 .trust img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid rgba(255,255,255,.6)}
 
 /* before / after slider (hero centerpiece + gallery) */
@@ -72,21 +72,21 @@ a{color:inherit;text-decoration:none}
 .pain{background:var(--navy);color:#fff;padding:var(--s6) 0}
 .pain .eb{color:var(--acc-hi)}
 .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3)}
-.q{position:relative;min-height:340px;border-radius:var(--r);overflow:hidden;display:flex;align-items:flex-end;padding:var(--s3)}
+.q{position:relative;border-radius:var(--r);overflow:hidden;display:flex;align-items:flex-start;padding:var(--s4) var(--s3);margin:0}
 .q{background:linear-gradient(160deg,var(--navy2),#0f2140);border:1px solid rgba(255,255,255,.1)}
 .q:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
 .q blockquote{position:relative;margin:0;font-family:var(--serif);font-size:clamp(22px,2vw,28px);line-height:1.25;font-weight:700}
 .q blockquote:before{content:"״";display:block;font-size:80px;line-height:.6;color:var(--acc-hi)}
 .q cite{display:block;margin-top:14px;font-family:var(--sans);font-style:normal;font-size:13px;opacity:.7;font-weight:400}
 .q cite a{text-decoration:underline}
-.pain .turn{margin-top:var(--s5);font-family:var(--serif);font-size:clamp(30px,3.6vw,52px);font-weight:900;line-height:1.1;max-width:22ch}
+.pain .turn{margin-top:var(--s5);font-family:var(--serif);font-size:clamp(24px,2.6vw,38px);font-weight:900;line-height:1.1;max-width:22ch}
 .pain .turn em{font-style:normal;color:var(--acc-hi)}
 
 /* ---------- how (image steps) ---------- */
 .how{padding:var(--s6) 0}
-.steps{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.25fr;gap:var(--s2);align-items:end}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
 .st{position:relative;border-radius:var(--r);overflow:hidden;background:#ddd}
-.st:nth-child(odd){aspect-ratio:3/4}.st:nth-child(even){aspect-ratio:3/4.6}
+.st{aspect-ratio:3/4;margin:0}
 .st img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .st:hover img{transform:scale(1.05)}
 .st b{position:absolute;bottom:0;inset-inline:0;padding:50px 20px 18px;background:linear-gradient(transparent,rgba(10,18,32,.8));color:#fff;font-family:var(--serif);font-size:clamp(22px,2vw,30px);font-weight:900;line-height:1.1}
@@ -103,7 +103,7 @@ a{color:inherit;text-decoration:none}
 .gal{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--s2)}
 .gal>*{border-radius:var(--r);overflow:hidden;position:relative}
 .gal .w6{grid-column:span 6}.gal .w4{grid-column:span 4}.gal .w8{grid-column:span 8}.gal .w3{grid-column:span 3}
-.ph{aspect-ratio:4/3}.ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}.ph:hover img{transform:scale(1.04)}
+.ph{min-height:300px;margin:0}.ph.w8{min-height:440px}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}.ph:hover img{transform:scale(1.04)}
 .ph figcaption,.reel figcaption{position:absolute;bottom:0;inset-inline:0;padding:40px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:14px;font-weight:500}
 .reels{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:var(--s2);margin-top:var(--s2)}
 .reel{border-radius:var(--r);overflow:hidden;position:relative;background:#000}
@@ -114,10 +114,10 @@ a{color:inherit;text-decoration:none}
 .tvimgs img{width:100%;height:100%;object-fit:cover;border-radius:18px}.tvimgs img:first-child{grid-row:span 2}
 .tvtxt h3{font-family:var(--serif);font-weight:900;font-size:clamp(30px,3.2vw,48px);line-height:1.05;margin:12px 0}
 .tvtxt p{color:var(--mute);margin:0 0 var(--s3)}
-.now{margin-top:var(--s5);display:grid;grid-template-columns:1fr 400px;gap:var(--s4);align-items:center}
+.now{margin-top:var(--s5);display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);align-items:center}
 .now h3{font-family:var(--serif);font-weight:900;font-size:clamp(32px,3.6vw,54px);line-height:1.05;margin:12px 0}
 .now p{color:var(--mute);margin:0}
-.igcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:9/12;border-radius:var(--r);color:#fff;text-align:center;background:radial-gradient(80% 60% at 50% 30%,rgba(240,138,44,.35),transparent 70%),var(--navy);transition:transform .4s var(--ease)}
+.igcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:16/9;border-radius:var(--r);color:#fff;text-align:center;background:radial-gradient(80% 60% at 50% 30%,rgba(240,138,44,.35),transparent 70%),var(--navy);transition:transform .4s var(--ease)}
 .igcard:hover{transform:translateY(-4px)}
 .igcard .play{width:84px;height:84px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:30px;box-shadow:0 20px 50px -15px var(--acc)}
 .igcard b{font-family:var(--serif);font-size:26px}.igcard small{opacity:.85}
@@ -154,6 +154,24 @@ a{color:inherit;text-decoration:none}
 footer{background:#0e1d35;color:rgba(255,255,255,.65);font-size:13px;line-height:1.6;padding:var(--s4) 0}
 footer .wrap{display:grid;gap:10px}
 
+
+/* TV section */
+.tvsec{background:#0b0f17;color:#fff;padding:var(--s6) 0;position:relative;overflow:hidden}
+.tvsec:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 20% 50%,rgba(240,138,44,.22),transparent 70%)}
+.tvin{position:relative;display:grid;grid-template-columns:1.35fr 1fr;gap:var(--s5);align-items:center}
+.tvmain{margin:0;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 0 0 10px #1c2230,0 0 0 12px #2b3242,0 60px 120px -40px rgba(0,0,0,.9)}
+.tvmain img{width:100%;display:block}
+.onair{position:absolute;top:14px;inset-inline-start:14px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:999px}
+.onair i{width:9px;height:9px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 0 rgba(255,59,48,.7);animation:lv 1.6s infinite}
+@keyframes lv{70%{box-shadow:0 0 0 9px rgba(255,59,48,0)}}
+.tvtxt .eb{color:var(--acc-hi)}
+.tvtxt h2{font-family:var(--serif);font-weight:900;font-size:clamp(32px,3.6vw,54px);line-height:1.05;margin:12px 0 14px}
+.tvtxt p{opacity:.85;margin:0 0 var(--s3)}
+.tvthumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:var(--s3)}
+.tvthumbs img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px}
+.tvtxt small{display:block;margin-top:12px;font-size:12px;opacity:.6}
+@media(max-width:900px){.tvin{grid-template-columns:1fr}}
+
 /* reveal */
 .js .rv{opacity:0;transform:translateY(30px);transition:opacity .9s var(--ease),transform .9s var(--ease)}.js .rv.on{opacity:1;transform:none}
 
@@ -162,9 +180,9 @@ footer .wrap{display:grid;gap:10px}
   .nav .l{display:none}
   .hero .in,.me .in,.sheet{grid-template-columns:1fr}
   .hero{padding-top:110px}
-  .quotes{grid-template-columns:1fr}.q{min-height:300px}
-  .steps{grid-template-columns:1fr 1fr}
-  .gal .w6,.gal .w8{grid-column:span 12}.gal .w4,.gal .w3{grid-column:span 6}
+  .quotes{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}.st{aspect-ratio:4/5}
+  .gal .w6,.gal .w8,.gal .w4{grid-column:span 12}.ph,.ph.w8{min-height:260px}
   .reels{grid-template-columns:1fr 1fr}.reel.wide{grid-column:span 2}
   .me .por{max-width:420px;transform:none}
 }
@@ -185,7 +203,7 @@ footer .wrap{display:grid;gap:10px}
       <h1 data-slot="headline">בית באמריקה בלי חתול בשק. <em>ממי שמכר שם בתים של מיליונים.</em></h1>
       <p class="sub" data-slot="sub">הצעות של ״10% נטו״ יש בשפע. כמה המוכר מרוויח על הבית, כמעט אף אחד לא מראה. אצלי זה כתוב בשורה נפרדת בדף העסקה: בית להשכרה עד 250 אלף דולר באלבמה, שהצוות שלי בשטח בדק, ושיהיה שלכם בבעלות מלאה. קחו את הדף לשמאי שלכם לפני שאתם חותמים.</p>
       <div class="acts"><a class="btn a" href="#apply">להגשת מועמדות ←</a><a class="btn g" href="#proof">לראות את הבתים</a></div>
-      <div class="trust"><img src="img/jonathan-fabin-headshot-square.jpg" alt="יונתן פבין"><span>יונתן פבין · אחד הבתים שלנו הופיע ב-House Hunters של HGTV</span></div>
+      <div class="trust"><img src="img/jonathan-fabin-headshot-square.jpg" alt="יונתן פבין"><span>יונתן פבין · אחד הבתים שלנו הופיע ב-<bdi>House Hunters</bdi> של <bdi>HGTV</bdi></span></div>
     </div>
     <div>
       <figure class="ba" style="--p:50%">
@@ -200,6 +218,21 @@ footer .wrap{display:grid;gap:10px}
     </div>
   </div>
 </header>
+
+
+<section class="tvsec" aria-label="House Hunters">
+  <div class="wrap tvin">
+    <figure class="tvmain rv"><img src="img/hh-logo-frame.jpg" alt="הסלון של הבית בווסטביה הילס, מתוך הפרק של House Hunters" loading="lazy"><span class="onair"><i></i>שודר ב-HGTV</span></figure>
+    <div class="tvtxt rv">
+      <span class="eb">כפי שראיתם בטלוויזיה</span>
+      <h2>אחד הבתים שלנו הופיע ב-<bdi>House Hunters</bdi>.</h2>
+      <p>התוכנית של <bdi>HGTV</bdi> צילמה את הבית שלנו בווסטביה הילס, אלבמה, לפרק <bdi>״Picky Parents in Alabama״</bdi>.</p>
+      <div class="tvthumbs"><img src="img/hh-house3.jpg" alt="הבית מבחוץ, מתוך הפרק" loading="lazy"><img src="img/hh-kitchen.jpg" alt="המטבח, מתוך הפרק" loading="lazy"><img src="img/hh-pool.jpg" alt="הבריכה, מתוך הפרק" loading="lazy"></div>
+      <a class="btn g" href="https://www.thetvdb.com/series/house-hunters/episodes/10333447" target="_blank" rel="noopener">לפרטי הפרק ↗</a>
+      <small>צילומים מתוך הפרק, באדיבות <bdi>HGTV</bdi></small>
+    </div>
+  </div>
+</section>
 
 <section class="pain">
   <div class="wrap">
@@ -241,10 +274,6 @@ footer .wrap{display:grid;gap:10px}
   <div class="wrap">
     <span class="eb">הבתים</span>
     <h2 class="h2 rv">ככה נראות העסקאות שלי. את הניסיון הזה אתם מקבלים.</h2>
-    <div class="tv rv">
-      <div class="tvimgs"><img src="img/hh-house3.jpg" alt="הבית בפרק של House Hunters, עם הכיתוב House #3" loading="lazy"><img src="img/hh-kitchen.jpg" alt="המטבח, מתוך הפרק" loading="lazy"><img src="img/hh-living.jpg" alt="הסלון, מתוך הפרק" loading="lazy"><img src="img/hh-pool.jpg" alt="הבריכה, מתוך הפרק" loading="lazy"><img src="img/hh-bath.jpg" alt="חדר הרחצה, מתוך הפרק" loading="lazy"><small class="cred">צילומים מתוך הפרק, HGTV</small></div>
-      <div class="tvtxt"><span class="eb">מהטלוויזיה</span><h3>אחד הבתים שלנו הופיע ב-House Hunters של HGTV.</h3><p>וסטביה הילס, אלבמה. הפרק ״Picky Parents in Alabama״.</p><a class="btn g" href="https://www.thetvdb.com/series/house-hunters/episodes/10333447" target="_blank" rel="noopener">לפרטי הפרק ↗</a></div>
-    </div>
     <div class="gal">
       <figure class="ba w6 rv"><img src="img/panorama-pl-before-kitchen.jpg" alt="מטבח לפני" loading="lazy"><img class="after" src="img/panorama-pl-after-kitchen.jpg" alt="מטבח אחרי" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="מטבח, לפני ואחרי"><figcaption>אזור בירמינגהם · מטבח</figcaption></figure>
       <figure class="ba w6 rv"><img src="img/haviland-dr-before-kitchen.jpg" alt="מטבח לפני" loading="lazy"><img class="after" src="img/haviland-dr-after-kitchen.jpg" alt="מטבח אחרי" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="מטבח שני, לפני ואחרי"><figcaption>אזור בירמינגהם · מטבח</figcaption></figure>
@@ -317,7 +346,7 @@ document.querySelectorAll('.ba input').forEach(r => {
   r.addEventListener('input', set); set();
 });
 // reveal on scroll + play videos only when visible
-if ('IntersectionObserver' in window) {
+if ('IntersectionObserver' in window && !/still/.test(location.search)) {
   document.documentElement.classList.add('js');
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
