@@ -1,16 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fabrix Deal Analyzer</title>
+<title>מחשבון עסקאות · יונתן פבין</title>
 <link rel="icon" type="image/png" href="fabrix.png">
-<meta name="description" content="Analyze US real estate deals: buy & hold rentals, BRRRR, fix & flip and resale. Autofill from public data.">
+<meta name="description" content="מחשבון עסקאות נדל״ן בארה״ב: קנייה להשכרה, BRRRR, פליפ ועסקה למשקיע. מילוי אוטומטי מנתונים ציבוריים.">
 <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--acc:#b45309;--on:#fff;--ink:#16202e;--paper:#f8f5f0;--navy:#1b3557;--mute:#6b6862;--line:color-mix(in srgb,var(--ink) 12%,var(--paper));--card:#fbfaf7;--good:#0f9d58;--warn:#c98a00;--bad:#d93025}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:'General Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Heebo','General Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
@@ -22,7 +23,7 @@ body.view main{width:min(820px,calc(100% - 32px))}body.view .grid{display:block}
 body.view .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 body.pdf .vhead{padding-top:10px}body.pdf main .pill,body.pdf #prop .links{display:none!important}body.pdf .card,body.pdf .kpis{break-inside:avoid}
 
-.nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:50;width:min(1200px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 22px;border-radius:999px;background:rgba(18,18,18,.6);backdrop-filter:blur(14px) saturate(160%);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:50;width:min(1200px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px;padding-inline-start:22px;border-radius:999px;background:rgba(18,18,18,.6);backdrop-filter:blur(14px) saturate(160%);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .nav .b{font-weight:600;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}.nav .b img{width:30px;height:30px;border-radius:8px}.nav .b small{font-weight:500;opacity:.7;font-size:15px}.nav .acts{display:flex;gap:8px}
 .pill{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:600;font-size:15px;white-space:nowrap;cursor:pointer;transition:transform .25s cubic-bezier(.16,1,.3,1)}
 .pill:hover{transform:translateY(-2px)}.pill:active{transform:scale(.97)}
@@ -79,7 +80,7 @@ select{font:inherit;font-size:15px;font-weight:600;color:var(--ink);border:1.5px
 
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.kpis.three{grid-template-columns:repeat(3,1fr)}
 .kpi{background:var(--ink);color:#fff;border-radius:20px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
-.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--mute)}
+.kpi:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--mute)}
 .kpi.good:before{background:#34d399}.kpi.warn:before{background:#ffc83d}.kpi.bad:before{background:#ff6b6b}
 .kpi span{font-size:12.5px;opacity:.7;font-weight:500}.kpi b{font-size:clamp(20px,2vw,28px);letter-spacing:-.03em;font-weight:600;font-variant-numeric:tabular-nums}
 .card .kpi{background:color-mix(in srgb,var(--ink) 6%,var(--paper));color:var(--ink)}
@@ -89,7 +90,7 @@ select{font:inherit;font-size:15px;font-weight:600;color:var(--ink);border:1.5px
 .t td.neg{color:var(--bad);font-weight:600}
 [dir=rtl] .checks li,[dir=rtl] h3,[dir=rtl] h4{font-family:system-ui,sans-serif}
 .t th{font-size:12.5px;color:var(--mute);font-weight:600}
-.t.num td,.t.num th{padding-left:10px;white-space:nowrap}
+.t.num td,.t.num th{padding-inline-start:10px;white-space:nowrap}
 .t tr.sub td{font-weight:600}.t tr.tot td{font-weight:700;border-bottom:0;font-size:16px}
 .t small{color:var(--mute);font-weight:500}
 .scroll{overflow-x:auto}
@@ -129,51 +130,51 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:
 </style>
 </head>
 <body>
-<nav class="nav"><a class="b" href="./"><img src="fabrix.png" alt="">Fabrix <small>Deal Analyzer</small></a><span class="acts"><button class="pill g sm" id="savedbtn" type="button">Saved deals</button><button class="pill g sm" id="reset" type="button">New deal</button><button class="pill a sm" id="share" type="button">Create deal page</button><button class="pill g sm pdfbtn" type="button">Download PDF</button><button class="pill a sm" id="editcopy" type="button">Edit a copy</button></span></nav>
+<nav class="nav"><a class="b" href="./"><img src="fabrix.png" alt="">יונתן פבין <small>מחשבון עסקאות</small></a><span class="acts"><button class="pill g sm" id="savedbtn" type="button">עסקאות שמורות</button><button class="pill g sm" id="reset" type="button">עסקה חדשה</button><button class="pill a sm" id="share" type="button">יצירת דף עסקה</button><button class="pill g sm pdfbtn" type="button">הורדת PDF</button><button class="pill a sm" id="editcopy" type="button">עריכת עותק</button></span></nav>
 
 <header class="hero">
   <div class="aur"><i></i><i></i><i></i><i></i></div>
   <div class="wrap">
-    <span class="eb">US real estate · deal analysis</span>
-    <h1>Run the numbers <em>before you make the offer.</em></h1>
-    <p class="lead">Enter an address. Value, rent and taxes fill in from public data. Edit anything, then see cash flow, returns and the highest price that still works.</p>
+    <span class="eb">נדל״ן בארה״ב · ניתוח עסקאות</span>
+    <h1>תעשו את החשבון <em>לפני שאתם מציעים.</em></h1>
+    <p class="lead">הזינו כתובת. שווי, שכירות ומס נכס מתמלאים מנתונים ציבוריים. ערכו כל שדה, וראו תזרים, תשואה ואת המחיר הגבוה ביותר שעוד עובד.</p>
     <form class="search" id="fill" role="search">
-      <input id="addr" type="text" placeholder="123 Main St, Birmingham, AL 35209" aria-label="Property address" autocomplete="street-address">
-      <button class="pill a" type="submit">Autofill →</button>
+      <input id="addr" type="text" placeholder="123 Main St, Birmingham, AL 35209" aria-label="כתובת הנכס" autocomplete="street-address" dir="ltr">
+      <button class="pill a" type="submit">מילוי אוטומטי ←</button>
     </form>
-    <div class="fillrow"><span id="fillmsg" role="status" aria-live="polite"></span><button type="button" id="keybtn">Data settings</button></div>
-    <div class="tabs" role="tablist" aria-label="Deal type"></div>
+    <div class="fillrow"><span id="fillmsg" role="status" aria-live="polite"></span><button type="button" id="keybtn">הגדרות נתונים</button></div>
+    <div class="tabs" role="tablist" aria-label="סוג העסקה"></div>
   </div>
 </header>
 
 <main class="wrap">
-  <header class="vhead"><span class="eb">Deal page</span><h1 id="vtitle"></h1><p id="vmeta"></p></header>
+  <header class="vhead"><span class="eb">דף עסקה</span><h1 id="vtitle"></h1><p id="vmeta"></p></header>
   <section class="card" id="prop" hidden></section>
   <div class="grid">
-    <div class="col inputs"><h2>Inputs</h2><div id="inputs"></div></div>
-    <div class="col"><div class="results"><h2 id="rtitle">Results</h2><div id="results" aria-live="polite"></div></div></div>
+    <div class="col inputs"><h2>נתונים</h2><div id="inputs"></div></div>
+    <div class="col"><div class="results"><h2 id="rtitle">תוצאות</h2><div id="results" aria-live="polite"></div></div></div>
   </div>
 </main>
 
-<footer><span>Fabrix Deal Analyzer</span><span>Estimates only. Verify every number before you buy.</span></footer>
+<footer><span>מחשבון עסקאות · יונתן פבין</span><span>הערכות בלבד. אמתו כל מספר לפני רכישה. אין באמור ייעוץ השקעות.</span></footer>
 
 <dialog id="savedlg">
-  <h3>Saved deals</h3>
-  <p>Saved in this browser only. Use "Share deal" to send a deal to someone.</p>
-  <div class="saverow"><div class="in"><input id="savename" type="text" aria-label="Deal name" autocomplete="off"></div><button class="pill a sm" id="savebtn" type="button">Save current deal</button></div>
+  <h3>עסקאות שמורות</h3>
+  <p>נשמר רק בדפדפן הזה. כדי לשלוח עסקה למישהו, השתמשו ב״יצירת דף עסקה״.</p>
+  <div class="saverow"><div class="in"><input id="savename" type="text" aria-label="שם העסקה" autocomplete="off"></div><button class="pill a sm" id="savebtn" type="button">שמירת העסקה</button></div>
   <ul id="savedlist" class="saved"></ul>
-  <form method="dialog"><menu><button class="pill g sm">Close</button></menu></form>
+  <form method="dialog"><menu><button class="pill g sm">סגירה</button></menu></form>
 </dialog>
 
 <dialog id="keydlg">
   <form method="dialog" id="keyform">
-    <h3>Connect property data</h3>
-    <p>Autofill uses <a href="https://www.rentcast.io/api" target="_blank" rel="noopener">RentCast</a> (public records, value and rent estimates, active listings). The free plan gives 50 calls a month; each new address uses 4. Your key stays in this browser only.</p>
-    <div class="in"><input id="keyin" type="text" placeholder="Paste your RentCast API key" aria-label="RentCast API key" autocomplete="off"></div>
-    <menu><button class="pill g sm" value="cancel" formnovalidate>Cancel</button><button class="pill a sm" value="ok">Save</button></menu>
+    <h3>חיבור לנתוני נכסים</h3>
+    <p>המילוי האוטומטי משתמש ב-<a href="https://www.rentcast.io/api" target="_blank" rel="noopener">RentCast</a> (רשומות ציבוריות, הערכות שווי ושכירות, נכסים למכירה). המסלול החינמי נותן 50 קריאות בחודש, וכל כתובת חדשה צורכת 4. המפתח נשמר רק בדפדפן שלכם.</p>
+    <div class="in"><input id="keyin" type="text" placeholder="הדביקו את מפתח ה-API של RentCast" aria-label="מפתח RentCast" autocomplete="off" dir="ltr"></div>
+    <menu><button class="pill g sm" value="cancel" formnovalidate>ביטול</button><button class="pill a sm" value="ok">שמירה</button></menu>
   </form>
 </dialog>
 
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

@@ -144,7 +144,7 @@ export function flip(i) {
 
 // Principal resale / wholesale: you lock the deal, resell to an investor at contract + your costs + margin.
 export function resale(i) {
-  const yourCosts = i.exit === 'double' ? i.resaleClosingA + i.resaleClosingB : i.resaleClosingA;
+  const yourCosts = i.exit === 'double' ? i.resaleClosingA + i.resaleClosingB : i.exit === 'assign' ? i.resaleClosingA : 0; // direct: investor buys, no closings on our side
   const buyerPrice = i.contract + yourCosts + i.margin;
   const buyerAllIn = buyerPrice + i.rehab + i.buyerClosing;
   const equity = i.arv - buyerAllIn;

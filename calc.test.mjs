@@ -69,4 +69,7 @@ st.forEach(x => assert.ok(x.cf <= f.cf));
 assert.ok(st.at(-1).cf <= Math.min(...st.map(x => x.cf)));
 assert.equal(stress(base).length, 4); // no rate case for cash
 
+// Direct purchase: no closing costs on our side
+near(resale({ ...base, contract: 95000, exit: 'direct', resaleClosingA: 1500, resaleClosingB: 1500, margin: 10000, rehab: 12000, buyerClosing: 3000, arv: 150000, targetBelowArv: 15 }).buyerAllIn, 120000);
+
 console.log('calc ok');
