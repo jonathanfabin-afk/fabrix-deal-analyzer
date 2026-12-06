@@ -75,7 +75,7 @@ const GROUPS = [
     ['flipPoints', 'עמלת פתיחה (נקודות)', 2, '%'],
     ['sellPct', 'עלויות מכירה (% מהשווי)', 7, '%'],
   ]},
-  { t: 'החזקה ומכירה', types: 'rental', f: [
+  { t: 'החזקה ומכירה', types: 'rental resale', f: [
     ['holdYears', 'תקופת החזקה (שנים)', 5, 'n'],
     ['appreciation', 'עליית ערך לשנה', 3, '%'],
     ['rentGrowth', 'עליית שכירות לשנה', 3, '%'],
@@ -257,23 +257,45 @@ function renderRental(v) {
       ${v.acqFee ? row('דמי איתור', usd(v.acqFee)) : ''}${r.points ? row('עמלת פתיחה', usd(r.points)) : ''}
       ${row('סך ההון שלכם', usd(r.cashIn), 'tot')}${row('עלות כוללת', usd(r.allIn))}</table>
     </section>
+    ${metricsCard(v, r)}
     ${financeCard(v, r, v.price)}
     <section class="card"><h3>תפעול (שנה ראשונה)</h3>${opTable(r)}
       <p class="note">מכפיל שכירות ${ISO(num(r.grm, 1))} · תשואה נטו על העלות הכוללת ${pct(r.capOnCost)}</p></section>
     ${stressCard(v)}
     <section class="card priv"><h3>הצעה מקסימלית</h3>
       <div class="offer">המחיר הגבוה ביותר שעדיין נותן
-        <select id="om"><option value="coc">תשואה על ההון של</option><option value="cap">Cap rate של</option><option value="cf">תזרים חודשי של</option></select>
+        <select id="om"><option value="coc">תשואה על ההון של</option><option value="cap">תשואה נטו של</option><option value="cf">תזרים חודשי של</option></select>
         <input id="ot" type="text" inputmode="decimal" value="${offerTarget.target}"> <span>${offerTarget.metric === 'cf' ? '$' : '%'}</span></div>
       <p class="big">${best == null ? 'לא ניתן להגיע בשום מחיר' : usd(best)}</p>
       ${best != null ? `<button class="pill a sm" data-use="${Math.floor(best)}">השתמשו במחיר הזה</button>` : ''}
     </section>
-    <section class="card"><h3>תחזית ל-${v.holdYears} שנים</h3>
-      <div class="kpis three">${kpi('תשואה שנתית (IRR)', r.irr == null ? '—' : pct(r.irr), tone(r.irr >= 0.12, r.irr > 0))}${kpi('רווח כולל', usd(r.totalProfit))}${kpi('מכפיל הון', r.cashIn > 0 ? num((r.totalProfit + r.cashIn) / r.cashIn) + 'x' : '—')}</div>
-      <div class="scroll"><table class="t num"><tr><th>שנה</th><th>NOI</th><th>תזרים</th><th>שווי</th><th>הלוואה</th><th>הון עצמי</th></tr>
-      ${r.proj.map(p => `<tr><td>${p.y}</td><td>${usd(p.noi)}</td><td>${usd(p.cf)}</td><td>${usd(p.value)}</td><td>${usd(p.bal)}</td><td>${usd(p.equity)}</td></tr>`).join('')}</table></div>
-      <p class="note">מכירה בסוף שנה ${v.holdYears}, לפי השווי עם עליית ערך של ${ISO(v.appreciation + '%')} לשנה, פחות ${ISO(v.sellPct + '%')} עלויות מכירה.</p></section>
+    ${projCard(v, r)}
     ${partnersHtml}`;
+}
+
+// Every number an investor asks about, with what it means.
+function metricsCard(v, r) {
+  const mult = r.cashIn > 0 ? (r.totalProfit + r.cashIn) / r.cashIn : null;
+  const m = (name, val, ok, warn, what) => `<div class="m ${ok == null ? '' : tone(ok, warn)}"><b>${name}</b><span>${val}</span><small>${what}</small></div>`;
+  return `<section class="card"><h3>המדדים של העסקה</h3><div class="mets">
+    ${m('תשואה על ההון (CoC)', r.coc == null ? '—' : pct(r.coc), r.coc >= 0.08, r.coc > 0, `התזרים השנתי חלקי ההון שהבאתם. על כל ${usd(100)} שהשקעתם נכנסים ${usd((r.coc || 0) * 100)} בשנה. יעד: ${ISO('8%')} ומעלה.`)}
+    ${m('תשואה שנתית כוללת (IRR)', r.irr == null ? '—' : pct(r.irr), r.irr >= 0.12, r.irr > 0, `התשואה השנתית הממוצעת על ${v.holdYears} שנים, כולל תזרים, עליית ערך, פירעון ההלוואה ומכירה. יעד: ${ISO('12%')} ומעלה.`)}
+    ${m('תשואה נטו (Cap rate)', pct(r.capRate), r.capRate >= 0.08, r.capRate >= 0.06, `ההכנסה הנקייה חלקי מחיר הנכס, בלי קשר למימון. כך משווים נכס לנכס.`)}
+    ${m('מכפיל הון (Equity multiple)', mult == null ? '—' : ISO(num(mult) + 'x'), mult >= 1.8, mult > 1, `כמה פעמים הכסף שלכם חוזר עד המכירה בשנה ${v.holdYears}. ${ISO('2x')} פירושו שהכפלתם את ההון.`)}
+    ${m('רווח כולל', usd(r.totalProfit), r.totalProfit > 0, false, `כל התזרים לאורך התקופה ועוד הרווח במכירה, אחרי שההון שלכם חזר אליכם.`)}
+    ${m('הון עצמי ביום הראשון', usd(r.equity), r.belowArv >= 0.15, r.equity > 0, `השווי אחרי שיפוץ פחות כל מה ששילמתם. ${pct(r.belowArv)} מתחת לשווי.`)}
+    ${m('הכנסה תפעולית נטו (NOI)', usd(r.noi), r.noi > 0, false, `השכירות בשנה אחרי כל ההוצאות (ניהול, תחזוקה, מס, ביטוח, ריקות), לפני החזר ההלוואה.`)}
+    ${r.dscr != null ? m('יחס כיסוי חוב (DSCR)', ISO(num(r.dscr)), r.dscr >= 1.25, r.dscr >= 1, `כמה פעמים ההכנסה הנקייה מכסה את החזר ההלוואה. בנקים דורשים ${ISO('1.25')} ומעלה.`) : ''}
+    ${m('תפוסת איזון', pct(r.breakEvenOcc), r.breakEvenOcc <= 0.85, r.breakEvenOcc <= 0.95, `אחוז התפוסה שמתחתיו הנכס כבר לא מכסה את עצמו. נמוך יותר, בטוח יותר.`)}
+    ${m('כלל ה-1%', pct(r.onePct, 2), r.onePct >= 0.01, r.onePct >= 0.008, `שכירות חודשית חלקי מחיר + שיפוץ. ${ISO('1%')} ומעלה נחשב טוב.`)}
+    ${m('מכפיל שכירות (GRM)', ISO(num(r.grm, 1)), null, null, `מחיר הנכס חלקי השכירות השנתית. נמוך יותר פירושו שהנכס זול ביחס לשכירות.`)}
+  </div></section>`;
+}
+function projCard(v, r) {
+  return `<section class="card"><h3>תחזית ל-${v.holdYears} שנים</h3>
+      <div class="scroll"><table class="t num"><tr><th>שנה</th><th>הכנסה נטו</th><th>תזרים</th><th>שווי</th><th>יתרת חוב</th><th>הון עצמי</th></tr>
+      ${r.proj.map(p => `<tr><td>${p.y}</td><td>${usd(p.noi)}</td><td>${usd(p.cf)}</td><td>${usd(p.value)}</td><td>${usd(p.bal)}</td><td>${usd(p.equity)}</td></tr>`).join('')}</table></div>
+      <p class="note">מכירה בסוף שנה ${v.holdYears}, לפי השווי עם עליית ערך של ${ISO(v.appreciation + '%')} לשנה, פחות ${ISO(v.sellPct + '%')} עלויות מכירה. שכירות והוצאות עולות ב-${ISO(v.rentGrowth + '%')} ו-${ISO(v.expenseGrowth + '%')} לשנה.</p></section>`;
 }
 
 function renderBrrrr(v) {
@@ -355,7 +377,8 @@ function renderResale(v) {
       ${row('שווי אחרי שיפוץ (ARV)', usd(v.arv))}
       ${row('המחיר שלך, כולל הכול', usd(r.buyerAllIn))}
       ${row('הון עצמי ביום הראשון', `${usd(r.equity)} <small>(${pct(r.belowArv)} מתחת לשווי)</small>`, 'tot')}
-      ${fin}${row('תזרים חודשי משוער', usd(b.cf / 12))}${row('תשואה נטו (Cap rate) על המחיר שלך', pct(b.capOnCost))}</table>
+      ${fin}${row('תזרים חודשי משוער', usd(b.cf / 12))}${row('תשואה על ההון (CoC)', b.coc == null ? '—' : pct(b.coc))}
+      ${row('תשואה נטו (Cap rate) על המחיר שלך', pct(b.capOnCost))}${row(`תשואה שנתית כוללת (IRR) על ${v.holdYears} שנים`, b.irr == null ? '—' : pct(b.irr))}</table>
     <h4>מה נעשה לפני שראית את העסקה</h4>
     <ul class="checks">${done.map(t => `<li class="ok">${t}</li>`).join('')}</ul>
     <h4>איך הגענו ל-${usd(r.buyerAllIn)}</h4>
@@ -381,8 +404,10 @@ function renderResale(v) {
     <section class="card dealsheet">${sheet}
       <button class="pill g sm pdfbtn" type="button">הורדת PDF</button></section>
     ${stressCard({ ...v, price: r.buyerPrice, closing: v.buyerClosing, inspection: 0, otherCosts: 0, acqFee: 0 })}
+    ${metricsCard(v, b)}
     ${financeCard(v, b, r.buyerPrice)}
-    <section class="card"><h3>מספרי התפעול של המשקיע</h3>${opTable(b)}</section>`;
+    <section class="card"><h3>מספרי התפעול של המשקיע</h3>${opTable(b)}</section>
+    ${projCard(v, b)}`;
 }
 
 const RENDER = { rental: renderRental, brrrr: renderBrrrr, flip: renderFlip, resale: renderResale };
