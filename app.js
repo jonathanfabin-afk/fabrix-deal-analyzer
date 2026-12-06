@@ -274,13 +274,14 @@ function renderRental(v) {
 }
 
 // Every number an investor asks about, with what it means.
-function metricsCard(v, r) {
+function metricsCard(v, r, allIn = false) {
+  const cap = allIn ? r.capOnCost : r.capRate;
   const mult = r.cashIn > 0 ? (r.totalProfit + r.cashIn) / r.cashIn : null;
   const m = (name, val, ok, warn, what) => `<div class="m ${ok == null ? '' : tone(ok, warn)}"><b>${name}</b><span>${val}</span><small>${what}</small></div>`;
   return `<section class="card"><h3>המדדים של העסקה</h3><div class="mets">
     ${m('תשואה על ההון (CoC)', r.coc == null ? '—' : pct(r.coc), r.coc >= 0.08, r.coc > 0, `התזרים השנתי חלקי ההון שהבאתם. על כל ${usd(100)} שהשקעתם נכנסים ${usd((r.coc || 0) * 100)} בשנה. יעד: ${ISO('8%')} ומעלה.`)}
     ${m('תשואה שנתית כוללת (IRR)', r.irr == null ? '—' : pct(r.irr), r.irr >= 0.12, r.irr > 0, `התשואה השנתית הממוצעת על ${v.holdYears} שנים, כולל תזרים, עליית ערך, פירעון ההלוואה ומכירה. יעד: ${ISO('12%')} ומעלה.`)}
-    ${m('תשואה נטו (Cap rate)', pct(r.capRate), r.capRate >= 0.08, r.capRate >= 0.06, `ההכנסה הנקייה חלקי מחיר הנכס, בלי קשר למימון. כך משווים נכס לנכס.`)}
+    ${m('תשואה נטו (Cap rate)', pct(cap), cap >= 0.08, cap >= 0.06, `ההכנסה הנקייה חלקי ${allIn ? 'כל מה ששילמתם (כולל שיפוץ וסגירה)' : 'מחיר הנכס'}, בלי קשר למימון. כך משווים נכס לנכס.`)}
     ${m('מכפיל הון (Equity multiple)', mult == null ? '—' : ISO(num(mult) + 'x'), mult >= 1.8, mult > 1, `כמה פעמים הכסף שלכם חוזר עד המכירה בשנה ${v.holdYears}. ${ISO('2x')} פירושו שהכפלתם את ההון.`)}
     ${m('רווח כולל', usd(r.totalProfit), r.totalProfit > 0, false, `כל התזרים לאורך התקופה ועוד הרווח במכירה, אחרי שההון שלכם חזר אליכם.`)}
     ${m('הון עצמי ביום הראשון', usd(r.equity), r.belowArv >= 0.15, r.equity > 0, `השווי אחרי שיפוץ פחות כל מה ששילמתם. ${pct(r.belowArv)} מתחת לשווי.`)}
@@ -404,7 +405,7 @@ function renderResale(v) {
     <section class="card dealsheet">${sheet}
       <button class="pill g sm pdfbtn" type="button">הורדת PDF</button></section>
     ${stressCard({ ...v, price: r.buyerPrice, closing: v.buyerClosing, inspection: 0, otherCosts: 0, acqFee: 0 })}
-    ${metricsCard(v, b)}
+    ${metricsCard(v, b, true)}
     ${financeCard(v, b, r.buyerPrice)}
     <section class="card"><h3>מספרי התפעול של המשקיע</h3>${opTable(b)}</section>
     ${projCard(v, b)}`;
