@@ -458,10 +458,25 @@ const RC = 'https://api.rentcast.io/v1/';
 // Hard stop at the free plan's 50 calls a month, so a key with a card on file never runs into paid overage.
 // ponytail: counted per browser and per calendar month; a second device or a different RentCast billing day isn't seen.
 const RC_LIMIT = 50, RC_PER_LOOKUP = 4;
-const rcMonth = () => 'rcUse:' + new Date().toISOString().slice(0, 7);
+// The period follows RentCast's billing day (set in Data settings), not the calendar month.
+function rcPeriodStart(now = new Date()) {
+  const day = Math.min(28, Math.max(1, store.get('rcCycleDay') || 1)); // ponytail: days 29-31 treated as 28
+  const d = new Date(now.getFullYear(), now.getMonth(), day);
+  if (now < d) d.setMonth(d.getMonth() - 1);
+  return d;
+}
+const rcMonth = () => 'rcUse:' + rcPeriodStart().toISOString().slice(0, 10);
 const rcUsed = () => store.get(rcMonth()) || 0;
+const rcLeft = () => Math.max(0, RC_LIMIT - rcUsed());
+function showRcLeft() {
+  const el = $('#rcleft'); if (!el) return;
+  el.hidden = !store.get('rcKey');
+  const left = rcLeft();
+  el.textContent = `נותרו ${left} מתוך ${RC_LIMIT} קריאות חינם (כ-${Math.floor(left / RC_PER_LOOKUP)} כתובות)`;
+  el.classList.toggle('low', left < RC_PER_LOOKUP * 3);
+}
 async function rc(path, params, key) {
-  store.set(rcMonth(), rcUsed() + 1); // count before sending: a failed call may still be billed
+  store.set(rcMonth(), rcUsed() + 1); showRcLeft(); // count before sending: conservative, RentCast bills only successful calls
   const res = await fetch(RC + path + '?' + new URLSearchParams(params), { headers: { 'X-Api-Key': key, accept: 'application/json' } });
   if (res.status === 401 || res.status === 403) throw new Error('key');
   if (res.status === 429) throw new Error('limit');
@@ -478,7 +493,7 @@ async function autofill(address) {
   try {
     if (!data) {
       if (rcUsed() + RC_PER_LOOKUP > RC_LIMIT) {
-        msg.textContent = `הגעתם למכסה החודשית: ${rcUsed()} מתוך ${RC_LIMIT} קריאות ל-RentCast נוצלו. המילוי האוטומטי ייפתח מחדש בתחילת החודש הבא. בינתיים אפשר להזין את המספרים ידנית, וכתובות שכבר נבדקו עדיין נטענות.`;
+        msg.textContent = `הגעתם למכסה החודשית: ${rcUsed()} מתוך ${RC_LIMIT} קריאות ל-RentCast נוצלו. המילוי האוטומטי ייפתח מחדש ב-${rcPeriodStart(new Date(Date.now() + 32 * 864e5)).toLocaleDateString('he-IL')}, עם תחילת תקופת החיוב הבאה. בינתיים אפשר להזין את המספרים ידנית, וכתובות שכבר נבדקו עדיין נטענות.`;
         return;
       }
       const [prop, value, rent, listing] = await Promise.all([
@@ -543,8 +558,8 @@ $('.tabs').addEventListener('click', e => { const b = e.target.closest('button')
 $('#addr').value = S.address;
 $('#fill').addEventListener('submit', e => { e.preventDefault(); const a = $('#addr').value.trim(); if (a) { S.address = a; autofill(a); } });
 $('#addr').addEventListener('change', e => { S.address = e.target.value.trim(); update(); });
-$('#keybtn').addEventListener('click', () => { $('#keyin').value = store.get('rcKey') || ''; $('#rcuse').textContent = `החודש נוצלו ${rcUsed()} מתוך ${RC_LIMIT} קריאות (בדפדפן הזה). בהגעה ל-${RC_LIMIT} המילוי האוטומטי נעצר עד החודש הבא.`; $('#keydlg').showModal(); });
-$('#keyform').addEventListener('submit', e => { if (e.submitter?.value !== 'ok') return; store.set('rcKey', $('#keyin').value.trim()); const a = $('#addr').value.trim(); if (a && $('#keyin').value.trim()) autofill(a); });
+$('#keybtn').addEventListener('click', () => { $('#keyin').value = store.get('rcKey') || ''; $('#rcday').value = store.get('rcCycleDay') || 1; $('#rcused').value = rcUsed(); $('#keydlg').showModal(); });
+$('#keyform').addEventListener('submit', e => { if (e.submitter?.value !== 'ok') return; store.set('rcKey', $('#keyin').value.trim()); store.set('rcCycleDay', Math.round(parse($('#rcday').value)) || 1); store.set(rcMonth(), Math.max(0, Math.round(parse($('#rcused').value)))); showRcLeft(); const a = $('#addr').value.trim(); if (a && $('#keyin').value.trim()) autofill(a); });
 $('#share').addEventListener('click', async () => {
   const url = location.origin + location.pathname + '#d=' + await pack(dealPayload());
   window.open(url, '_blank', 'noopener');
@@ -555,3 +570,4 @@ $('#reset').addEventListener('click', () => { S = { type: S.type, address: '', v
 $('#savedbtn').addEventListener('click', () => { renderSaved(); $('#savename').placeholder = S.address || 'שם העסקה'; $('#savedlg').showModal(); });
 $('#savebtn').addEventListener('click', saveDeal);
 syncInputs(); renderProp(); update();
+showRcLeft();

@@ -117,7 +117,8 @@ dialog{border:0;border-radius:28px;padding:30px;width:min(480px,94vw);background
 dialog::backdrop{background:rgba(10,10,14,.55);backdrop-filter:blur(8px)}
 dialog h3{font-size:24px;letter-spacing:-.03em;margin:0 0 10px}dialog p{color:var(--mute);line-height:1.5;margin:0 0 14px;font-size:15px}
 dialog p a{color:var(--acc);text-decoration:underline}
-dialog .in{margin-bottom:16px}dialog menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:0}
+dialog .in{margin-bottom:16px}.rcset{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rcset .in{margin-bottom:8px}.hint2{font-size:13px!important}
+#rcleft{font-weight:600;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.18)}#rcleft.low{background:#d93025}dialog menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:0}
 .saverow{display:flex;gap:8px;margin-bottom:14px}.saverow .in{flex:1;margin:0}
 .saved{list-style:none;padding:0;margin:0 0 16px;max-height:50vh;overflow:auto}.saved li{display:flex;align-items:center;border-top:1px solid var(--line)}
 .saved .lnk{flex:1;text-align:start;background:none;border:0;font:inherit;padding:12px 4px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:2px}.saved .lnk span{font-size:13px;color:var(--mute)}
@@ -142,7 +143,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:
       <input id="addr" type="text" placeholder="123 Main St, Birmingham, AL 35209" aria-label="כתובת הנכס" autocomplete="street-address" dir="ltr">
       <button class="pill a" type="submit">מילוי אוטומטי ←</button>
     </form>
-    <div class="fillrow"><span id="fillmsg" role="status" aria-live="polite"></span><button type="button" id="keybtn">הגדרות נתונים</button></div>
+    <div class="fillrow"><span id="fillmsg" role="status" aria-live="polite"></span><span id="rcleft" hidden></span><button type="button" id="keybtn">הגדרות נתונים</button></div>
     <div class="tabs" role="tablist" aria-label="סוג העסקה"></div>
   </div>
 </header>
@@ -170,12 +171,16 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:
   <form method="dialog" id="keyform">
     <h3>חיבור לנתוני נכסים</h3>
     <p>המילוי האוטומטי משתמש ב-<a href="https://www.rentcast.io/api" target="_blank" rel="noopener">RentCast</a> (רשומות ציבוריות, הערכות שווי ושכירות, נכסים למכירה). המסלול החינמי נותן 50 קריאות בחודש, וכל כתובת חדשה צורכת 4. המפתח נשמר רק בדפדפן שלכם.</p>
-    <p id="rcuse" style="font-weight:600;color:var(--ink)"></p>
+    <div class="rcset">
+      <label class="f"><span>יום חידוש החבילה ב-RentCast (1 עד 28)</span><div class="in"><input id="rcday" type="text" inputmode="numeric" dir="ltr"></div></label>
+      <label class="f"><span>קריאות שנוצלו בתקופה הנוכחית</span><div class="in"><input id="rcused" type="text" inputmode="numeric" dir="ltr"></div></label>
+    </div>
+    <p class="hint2">את שני המספרים רואים ב-Dashboard של RentCast. עדכנו אותם מדי פעם כדי שהמונה יהיה מדויק. בהגעה ל-50 המילוי האוטומטי נעצר עד תחילת התקופה הבאה, כך שלא תחויבו על קריאות נוספות.</p>
     <div class="in"><input id="keyin" type="text" placeholder="הדביקו את מפתח ה-API של RentCast" aria-label="מפתח RentCast" autocomplete="off" dir="ltr"></div>
     <menu><button class="pill g sm" value="cancel" formnovalidate>ביטול</button><button class="pill a sm" value="ok">שמירה</button></menu>
   </form>
 </dialog>
 
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
