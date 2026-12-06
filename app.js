@@ -110,11 +110,33 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
-function load() {
-  const h = location.hash.match(/s=([^&]+)/);
+// Deal links: the whole deal lives in the URL hash (never sent to a server), deflated + base64url.
+// #d= read-only deal page, #e= editable copy, #s= legacy plain base64.
+const b64u = { enc: b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+  dec: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) };
+async function pack(obj) {
+  const stream = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return b64u.enc(new Uint8Array(await new Response(stream).arrayBuffer()));
+}
+async function unpack(str) {
+  const stream = new Blob([b64u.dec(str)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(stream).text());
+}
+function dealPayload() {
+  const v = Object.fromEntries(Object.entries(S.v).filter(([k, x]) => x !== DEFAULTS[k])); // only what differs keeps links short
+  const p = S.prop?.prop;
+  const facts = p && { bedrooms: p.bedrooms, bathrooms: p.bathrooms, squareFootage: p.squareFootage, yearBuilt: p.yearBuilt, propertyType: p.propertyType };
+  return { type: S.type, address: S.address, v, ...(facts ? { prop: { prop: facts } } : {}), at: Date.now() };
+}
+const VIEW = location.hash.startsWith('#d=');
+async function load() {
+  const m = location.hash.match(/^#([dse])=(.+)$/);
   let saved = null;
-  if (h) { try { saved = JSON.parse(decodeURIComponent(escape(atob(h[1])))); } catch { /* bad link */ } }
-  saved ||= store.get('deal');
+  if (m) {
+    try { saved = m[1] === 's' ? JSON.parse(decodeURIComponent(escape(atob(m[2])))) : await unpack(m[2]); } catch { /* bad link */ }
+    if (m[1] !== 'd') history.replaceState(null, '', location.pathname); // an edit link becomes your own draft
+  }
+  saved ||= VIEW ? null : store.get('deal');
   if (saved) S = { ...S, ...saved, v: { ...DEFAULTS, ...saved.v } };
 }
 
@@ -170,7 +192,7 @@ function syncInputs(except) {
 }
 
 // ---------- results ----------
-const kpi = (label, value, tone = '') => `<div class="kpi ${tone}"><span>${label}</span><b>${value}</b></div>`;
+const kpi = (label, value, tone = '', cls = '') => `<div class="kpi ${tone} ${cls}"><span>${label}</span><b>${value}</b></div>`;
 const tone = (ok, warn) => ok ? 'good' : warn ? 'warn' : 'bad';
 const row = (a, b, cls = '') => `<tr class="${cls}"><td>${a}</td><td>${b}</td></tr>`;
 const checks = list => `<ul class="checks">${list.map(([ok, t]) => `<li class="${ok ? 'ok' : 'no'}">${t}</li>`).join('')}</ul>`;
@@ -227,7 +249,7 @@ function renderRental(v) {
     <section class="card"><h3>Operating (year 1)</h3>${opTable(r)}
       <p class="note">GRM ${num(r.grm, 1)} · Cap rate on all-in cost ${pct(r.capOnCost)}</p></section>
     ${stressCard(v)}
-    <section class="card"><h3>Max offer</h3>
+    <section class="card priv"><h3>Max offer</h3>
       <div class="offer">Highest price that still gives
         <select id="om"><option value="coc">cash-on-cash of</option><option value="cap">cap rate of</option><option value="cf">monthly cash flow of</option></select>
         <input id="ot" type="text" inputmode="decimal" value="${offerTarget.target}"> <span>${offerTarget.metric === 'cf' ? '$' : '%'}</span></div>
@@ -291,7 +313,7 @@ function renderFlip(v) {
       ${row(`Selling (${v.sellPct}%)`, usd(r.selling))}${row('Total cost', usd(r.totalCost), 'sub')}
       ${row('Sale price (ARV)', usd(v.arv))}${row('Profit', usd(r.profit), 'tot')}</table>
       <p class="note">Cash needed: <b>${usd(r.cashIn)}</b>${r.loan ? ` · Loan ${usd(r.loan)}` : ''}</p></section>
-    <section class="card"><h3>Max offer</h3>
+    <section class="card priv"><h3>Max offer</h3>
       <div class="offer">Highest price that still leaves a profit of <span>$</span><input id="ft" type="text" inputmode="decimal" value="${target.toLocaleString('en-US')}"></div>
       <p class="big">${best == null ? 'Not reachable' : usd(best)}</p>
       ${best != null ? `<button class="pill a sm" data-use="${Math.floor(best)}">Use this price</button>` : ''}</section>`;
@@ -341,17 +363,17 @@ function renderResale(v) {
     <p class="note">${L.fine}</p></div>`;
   return `
     <div class="kpis">
-      ${kpi('Your profit', usd(r.yourProfit), tone(r.yourProfit >= 10000, r.yourProfit > 0))}
+      ${kpi('Your profit', usd(r.yourProfit), tone(r.yourProfit >= 10000, r.yourProfit > 0), 'priv')}
       ${kpi('Investor equity day 1', usd(r.equity), tone(r.passes, r.equity > 0))}
       ${kpi('Below ARV', pct(r.belowArv), tone(r.passes, r.belowArv > 0))}
       ${kpi('Investor cash flow / mo', usd(b.cf / 12), tone(b.cf > 1200, b.cf > 0))}
     </div>
-    <section class="card"><h3>Quick checks</h3>${checks([
+    <section class="card priv"><h3>Quick checks</h3>${checks([
       [r.passes, `Investor buys ${pct(r.belowArv)} below ARV (your promise: ${v.targetBelowArv}%+)`],
       [v.contract <= r.maxContract, `Max contract price to keep the promise: ${usd(r.maxContract)}`],
       [b.cf > 0, `Investor cash flow ${usd(b.cf / 12)}/mo, cap rate on all-in ${pct(b.capOnCost)}`],
     ])}${r.passes ? '' : '<p class="note warn">Below your promise: renegotiate, lower the margin, or don\'t offer this one.</p>'}</section>
-    <section class="card"><h3>Your side</h3><table class="t">
+    <section class="card priv"><h3>Your side</h3><table class="t">
       ${row('Contract price', usd(v.contract))}${row(v.exit === 'double' ? 'Two closings' : 'Assignment closing', usd(r.yourCosts))}
       ${row('Your margin', usd(v.margin))}${row('Price to investor', usd(r.buyerPrice), 'tot')}</table>
       <p class="note">${v.exit === 'double' ? 'Double close: the margin is not shown on the seller\'s statement. Two closing fees.' : 'Assignment: your fee appears on the ALTA statement, seen by seller and buyer.'} Alabama (Ala. Code 8-42-2) requires written disclosures in both. Confirm with your attorney.</p></section>
@@ -366,6 +388,7 @@ const RENDER = { rental: renderRental, brrrr: renderBrrrr, flip: renderFlip, res
 function update() {
   $('#results').innerHTML = RENDER[S.type](S.v);
   $('#rtitle').textContent = TYPES[S.type];
+  if (VIEW) { document.title = (S.address || TYPES[S.type]) + ' · Fabrix deal'; return; }
   store.set('deal', { type: S.type, address: S.address, v: S.v, auto: S.auto, prop: S.prop, offer: S.offer, flipTarget: S.flipTarget });
 }
 
@@ -473,7 +496,13 @@ function renderProp() {
 }
 
 // ---------- boot ----------
-load();
+await load();
+if (VIEW) {
+  document.body.classList.add('view');
+  $('#vtitle').textContent = S.address || TYPES[S.type] + ' deal';
+  $('#vmeta').textContent = TYPES[S.type] + (S.at ? ' · ' + new Date(S.at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+  $('#editcopy').addEventListener('click', async () => { location.hash = 'e=' + await pack(dealPayload()); location.reload(); });
+}
 buildInputs();
 $('.tabs').innerHTML = Object.entries(TYPES).map(([t, l]) => `<button role="tab" data-t="${t}">${l}</button>`).join('');
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.type = b.dataset.t; syncInputs(); update(); } });
@@ -483,10 +512,10 @@ $('#addr').addEventListener('change', e => { S.address = e.target.value.trim(); 
 $('#keybtn').addEventListener('click', () => { $('#keyin').value = store.get('rcKey') || ''; $('#keydlg').showModal(); });
 $('#keyform').addEventListener('submit', e => { if (e.submitter?.value !== 'ok') return; store.set('rcKey', $('#keyin').value.trim()); const a = $('#addr').value.trim(); if (a && $('#keyin').value.trim()) autofill(a); });
 $('#share').addEventListener('click', async () => {
-  const data = { type: S.type, address: S.address, v: S.v };
-  const url = location.origin + location.pathname + '#s=' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  const url = location.origin + location.pathname + '#d=' + await pack(dealPayload());
+  window.open(url, '_blank', 'noopener');
   try { await navigator.clipboard.writeText(url); $('#share').textContent = 'Link copied'; } catch { prompt('Copy this link:', url); }
-  setTimeout(() => { $('#share').textContent = 'Share deal'; }, 2000);
+  setTimeout(() => { $('#share').textContent = 'Create deal page'; }, 2500);
 });
 $('#reset').addEventListener('click', () => { S = { type: S.type, address: '', v: { ...DEFAULTS }, auto: [], prop: null }; $('#addr').value = ''; history.replaceState(null, '', location.pathname); syncInputs(); renderProp(); update(); });
 $('#savedbtn').addEventListener('click', () => { renderSaved(); $('#savename').placeholder = S.address || 'Deal name'; $('#savedlg').showModal(); });
