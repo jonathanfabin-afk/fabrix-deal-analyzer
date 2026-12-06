@@ -54,7 +54,7 @@ footer{background:#0e1d35;color:rgba(255,255,255,.7);font-size:13px;padding:30px
 </style>
 </head>
 <body>
-<nav class="nav"><b>יונתן פבין</b><span class="l"><a href="./">ראשי</a><a href="#map-sec">מפה</a><a href="#areas">אזורים</a><a href="#risks">סיכונים</a><a href="analyze.html">מחשבון עסקאות</a></span><a class="btn" href="./#apply">להגשת מועמדות</a></nav>
+<nav class="nav"><b>יונתן פבין</b><span class="l"><a href="./">ראשי</a><a href="#map-sec">מפה</a><a href="#areas">אזורים</a><a href="#risks">איך בודקים</a><a href="analyze.html">מחשבון עסקאות</a></span><a class="btn" href="./#apply">להגשת מועמדות</a></nav>
 
 <header class="wrap">
   <span class="eb">מחקר שוק · דצמבר 2026</span>
@@ -63,10 +63,22 @@ footer{background:#0e1d35;color:rgba(255,255,255,.7);font-size:13px;padding:30px
   <div class="call"><b>השורה התחתונה:</b> הפרברים בצפון מחוז ג׳פרסון (פינסון, פולטונדייל, גארדנדייל, קליי) והקצה הדרומי והמזרחי (קלרה, מודי). פלהאם ואלבסטר מתאימים רק לבתים שמתחת למחיר החציוני. מאונטן ברוק, וסטביה הילס, הומווד, הובר, טרוסוויל והלנה יקרים מדי לתקציב הזה.</div>
 </header>
 
+<section class="wrap">
+  <h2>למה בירמינגהם</h2>
+  <div class="facts">
+    <div class="fact"><b>כניסה במחיר נגיש</b><p>בפרברים שבחרנו, החציון הוא כ-215 עד 270 אלף דולר, כך שבית להשכרה בתקציב של עד 250 אלף הוא חלק רגיל מהשוק ולא נכס שולי.</p></div>
+    <div class="fact"><b>שכירות שמחזיקה</b><p>שכר הדירה ממשיך לעלות בהדרגה (כ-1.25% בשנה), ויחס השכירות למחיר באזורי A עומד על כ-0.75% עד 0.9% בחודש. <a href="https://www.rentcafe.com/average-rent-market-trends/us/al/birmingham/" target="_blank" rel="noopener">RentCafe</a></p></div>
+    <div class="fact"><b>זמן טוב לקנות</b><p>מחיר המבוקש החציוני במטרופולין ירד כ-3.3% בשנה האחרונה, ולכן יש יותר מקום למשא ומתן על המחיר. <a href="https://fred.stlouisfed.org/series/MEDLISPRIYY13820" target="_blank" rel="noopener">FRED</a></p></div>
+    <div class="fact"><b>הפרברים גדלים</b><p>המטרופולין גדל מאז 2020, והצמיחה מרוכזת בדיוק בפרברים שאנחנו קונים בהם. <a href="https://parcalabama.org/cities-in-the-north-south-and-east-grow-fastest-central-cities-continue-to-see-population-flow-to-suburbs/" target="_blank" rel="noopener">PARCA</a></p></div>
+    <div class="fact"><b>מעסיק עוגן</b><p>אוניברסיטת UAB ומערך הבריאות שלה מעסיקים יותר מ-28 אלף עובדים, המעסיק הגדול ביותר באלבמה. ביקוש יציב לשכירות. <a href="https://www.uab.edu/impact/" target="_blank" rel="noopener">UAB</a></p></div>
+    <div class="fact"><b>חוק שמגן על בעל הנכס</b><p>אין פיקוח על שכר דירה באלבמה (החוק אוסר אותו), והליך פינוי במקרה של אי תשלום קצר יחסית. <a href="https://getpocketlaw.com/law/state_alabama/section-11-80-8-1-enactment-of-ordinances-resolutions-etc-controlling-rent-charged-for-leasing-private-property-prohibited_bc4db5ec490a" target="_blank" rel="noopener">Ala. Code 11-80-8.1</a></p></div>
+  </div>
+</section>
+
 <section class="wrap" id="map-sec">
   <h2>המפה</h2>
   <div id="map" role="region" aria-label="מפת האזורים לפי דירוג"></div>
-  <div class="legend"><span><i style="background:var(--A)"></i>A: מתאים למשקיע מרחוק</span><span><i style="background:var(--B)"></i>B: תשואה גבוהה יותר, ניהול תובעני</span><span><i style="background:var(--C)"></i>C: לא לתקציב הזה</span></div>
+  <div class="legend"><span><i style="background:var(--A)"></i>A: מתאים למשקיע מרחוק</span><span><i style="background:var(--B)"></i>B: תשואה גבוהה, עם חברת ניהול חזקה</span><span><i style="background:var(--C)"></i>C: לא לתקציב הזה</span></div>
 </section>
 
 <section class="wrap" id="areas">
@@ -74,24 +86,15 @@ footer{background:#0e1d35;color:rgba(255,255,255,.7);font-size:13px;padding:30px
   <div id="tiers"></div>
 </section>
 
-<section class="wrap">
-  <h2>התמונה הכללית</h2>
-  <div class="facts">
-    <div class="fact"><b>אוכלוסייה בצמיחה, בפרברים</b><p>המטרופולין גדל בכ-1.5% מאז 2020 (כ-1.2 מיליון תושבים). הצמיחה בפרברים; העיר בירמינגהם עצמה מאבדת תושבים. <a href="https://parcalabama.org/cities-in-the-north-south-and-east-grow-fastest-central-cities-continue-to-see-population-flow-to-suburbs/" target="_blank" rel="noopener">PARCA</a></p></div>
-    <div class="fact"><b>מעסיק עוגן</b><p>אוניברסיטת UAB מעסיקה יותר מ-28 אלף עובדים, המעסיק הגדול ביותר באלבמה. <a href="https://www.uab.edu/impact/" target="_blank" rel="noopener">UAB</a></p></div>
-    <div class="fact"><b>שכירות יציבה, מחירים מתמתנים</b><p>שכר הדירה עלה כ-1.25% בשנה. מחיר המבוקש החציוני במטרופולין ירד כ-3.3% בשנה, מה שמשפר את כוח המיקוח. <a href="https://www.rentcafe.com/average-rent-market-trends/us/al/birmingham/" target="_blank" rel="noopener">RentCafe</a> · <a href="https://fred.stlouisfed.org/series/MEDLISPRIYY13820" target="_blank" rel="noopener">FRED</a></p></div>
-    <div class="fact"><b>חוק ידידותי לבעלי בתים</b><p>החוק באלבמה אוסר פיקוח מקומי על שכר דירה. במקרה של אי תשלום, החוזה מסתיים 7 ימי עסקים אחרי התראה כתובה. הערכה: 3 עד 6 שבועות לפינוי בהליך לא שנוי במחלוקת. <a href="https://getpocketlaw.com/law/state_alabama/section-11-80-8-1-enactment-of-ordinances-resolutions-etc-controlling-rent-charged-for-leasing-private-property-prohibited_bc4db5ec490a" target="_blank" rel="noopener">Ala. Code 11-80-8.1</a></p></div>
-  </div>
-</section>
-
 <section class="wrap" id="risks">
-  <h2>הסיכונים שצריך לתמחר</h2>
+  <h2>מה אנחנו בודקים בכל עסקה, ואיך</h2>
+  <p class="lead" style="margin-bottom:18px">כל שוק דורש עבודה מקומית. אלה הדברים שאנחנו בודקים לפני שעסקה מגיעה אליכם, כך שהמספרים בדף העסקה הם המספרים האמיתיים.</p>
   <ol class="risks">
-    <li><div><b>מס נכס על רנטל כפול ממס של בעל בית שגר בנכס</b><p>נכס להשכרה מסווג כנראה ב-Class II (שומה של 20%) ולא ב-Class III (10%). תכננו כ-1% מהשווי בשנה, לא את המס שמופיע במודעה. מגבלת העלייה השנתית של 7% בשומה בתוקף רק עד שנת הכספים 2027-28. <a href="https://www.revenue.alabama.gov/tax-types/property-ad-valorem-tax/" target="_blank" rel="noopener">Alabama DOR</a></p></div></li>
-    <li><div><b>ביטוח וסופות טורנדו</b><p>פרמיות הביטוח עלו בכ-37% בחמש שנים, וסיכון הטורנדו מדורג ״גבוה יחסית״ ב-FEMA. צריך הצעת ביטוח למשכיר (DP-3), כולל ההשתתפות העצמית לרוח וברד, לפני התחייבות. <a href="http://www.lendingtree.com/home-insurance/homeowners-insurance-alabama/" target="_blank" rel="noopener">LendingTree</a> · <a href="https://www.weather.gov/bmx/event_01252021" target="_blank" rel="noopener">NWS</a></p></div></li>
-    <li><div><b>התשואות הגבוהות באזורי B כנראה מנופחות</b><p>נתוני השכירות של HUD גבוהים ב-30% עד 41% ממדד השכירות של Zillow בסנטר פוינט, יואיטאון ואדמסוויל. תשואה של 1.1% עד 1.2% עשויה להיות בפועל 0.8% עד 0.9%.</p></div></li>
-    <li><div><b>ריקנות ופשיעה במרכז העיר</b><p>בעיר בירמינגהם עצמה כ-18.7% מהדירות ריקות, ופשיעה אלימה גבוהה. קונים שם רק עם עין של חברת ניהול שמכירה את הרחוב. <a href="https://city-stats.com/alabama/birmingham/housing" target="_blank" rel="noopener">city-stats</a></p></div></li>
-    <li><div><b>בתים ישנים</b><p>בתי Ranch משנות ה-50 וה-60 מביאים סיכון ביסודות, בצנרת הביוב ובמיזוג. בודקים צנרת עם מצלמה ומזמינים בדיקה קונסטרוקטיבית.</p></div></li>
+    <li><div><b>מס נכס מחושב לפי שיעור של נכס להשכרה</b><p>המס שמופיע במודעה הוא בדרך כלל של בעל בית שגר בנכס. אנחנו מחשבים מראש לפי שיעור של נכס להשכרה (כ-1% מהשווי בשנה), כך שאין הפתעה בשנה הראשונה. <a href="https://www.revenue.alabama.gov/tax-types/property-ad-valorem-tax/" target="_blank" rel="noopener">Alabama DOR</a></p></div></li>
+    <li><div><b>הצעת ביטוח אמיתית לפני התחייבות</b><p>אנחנו מוציאים הצעת ביטוח למשכיר (DP-3) כולל השתתפות עצמית לרוח וברד, ומכניסים אותה לדף העסקה. מעדיפים בתים עם גג במצב טוב. ובאלבמה, תקנה חדשה אוסרת על חברות ביטוח לבטל פוליסה או להעלות מחיר בגלל תביעה על נזקי טבע. <a href="https://www.insurancejournal.com/news/southeast/2025/12/31/852752.htm" target="_blank" rel="noopener">Insurance Journal</a></p></div></li>
+    <li><div><b>שכירות מאומתת, לא הערכה</b><p>המספרים בטבלה כאן הם נתוני HUD, קירוב בלבד. בכל עסקה אנחנו מאמתים את השכירות מול חברת הניהול ומול חוזים שנחתמו בפועל באותו מיקוד, ובודקים מה קורה לתזרים גם אם השכירות נמוכה ב-10%.</p></div></li>
+    <li><div><b>האזור נבחר לפני הבית</b><p>אנחנו מתמקדים באזורי A: פרברים עם דיירים יציבים ובתי ספר סבירים. באזורי B נכנסים רק עם חברת ניהול שמכירה את הרחוב, ומרכז העיר נשאר מחוץ לתוכנית.</p></div></li>
+    <li><div><b>בדיקה מלאה של הבית</b><p>בבתים ותיקים בודקים את מה שיקר לתקן: בדיקה מקצועית, צילום צנרת הביוב במצלמה ובדיקת יסודות. העלות של כל תיקון נכנסת לדף העסקה לפני שאתם מחליטים.</p></div></li>
   </ol>
 </section>
 
@@ -136,8 +139,8 @@ const WHY = {
 };
 const TIERS = {
   A: ['A', 'מתאים למשקיע מרחוק', 'עד 250 אלף, דיירים יציבים, בתי ספר סבירים, ויחס שכירות של כ-0.75% ומעלה.'],
-  B: ['B', 'תשואה גבוהה יותר, ניהול תובעני', 'היחס עובר את הסף, אבל יש דגל אדום: פשיעה או אבטלה. מתאים רק עם חברת ניהול חזקה.'],
-  C: ['C', 'לא לתקציב הזה', 'יקר מדי, או שהשכירות נמוכה מדי ביחס למחיר, או פשיעה גבוהה.'],
+  B: ['B', 'תשואה גבוהה, עם חברת ניהול חזקה', 'תשואה גבוהה יותר, באזורים שדורשים ניהול צמוד. נכנסים רק עם חברת ניהול שמכירה את הרחוב.'],
+  C: ['C', 'לא לתקציב הזה', 'יקר מדי לתקציב, או שהשכירות לא מצדיקה את המחיר.'],
 };
 const color = t => getComputedStyle(document.documentElement).getPropertyValue('--' + t).trim();
 const usd = n => n == null ? 'לא נמצא' : '$' + Math.round(n).toLocaleString('en-US');
