@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>איפה לקנות רנטל בבירמינגהם, אלבמה · יונתן פבין</title>
+<meta name="description" content="מחקר שוק: אזורים בבירמינגהם, אלבמה, שבהם כדאי לקנות בית להשכרה עד 250 אלף דולר. מחירים, שכירות, בתי ספר, פשיעה וסיכונים, עם מקורות.">
+<link rel="icon" type="image/png" href="fabrix.png">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--paper:#f8f5f0;--ink:#16202e;--mute:#5d6470;--navy:#14294a;--acc:#b45309;--acc-hi:#f08a2c;--line:rgba(22,32,46,.12);
+  --A:#0f9d58;--B:#c98a00;--C:#c0392b;--serif:'Frank Ruhl Libre',Georgia,serif;--sans:'Heebo',system-ui,sans-serif;--wrap:min(1200px,calc(100% - 32px))}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55}
+a{color:inherit}:focus-visible{outline:3px solid var(--acc-hi);outline-offset:3px}
+.wrap{width:var(--wrap);margin-inline:auto}
+.nav{position:sticky;top:12px;z-index:1000;width:var(--wrap);margin:12px auto 0;display:flex;justify-content:space-between;align-items:center;padding:8px;padding-inline-start:20px;border-radius:999px;background:rgba(20,41,74,.9);backdrop-filter:blur(12px);color:#fff}
+.nav b{font-family:var(--serif);font-size:19px}.nav .l{display:flex;gap:18px;font-size:15px}.nav a{text-decoration:none}
+.btn{display:inline-flex;border-radius:999px;padding:10px 18px;font-weight:700;background:var(--acc);color:#fff;text-decoration:none}
+header{padding:70px 0 30px}
+.eb{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:14px;color:var(--acc)}.eb:before{content:"";width:30px;height:2px;background:currentColor}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(36px,5vw,68px);line-height:1.02;margin:14px 0 18px;max-width:18ch}
+.lead{font-size:clamp(18px,1.6vw,21px);max-width:60ch;color:var(--mute);margin:0}
+.call{margin-top:24px;padding:20px 24px;border-radius:20px;background:var(--navy);color:#fff;font-size:18px;max-width:70ch}
+.call b{color:var(--acc-hi)}
+h2{font-family:var(--serif);font-weight:900;font-size:clamp(28px,3.4vw,46px);margin:0 0 18px}
+section{padding:40px 0}
+#map{height:520px;border-radius:24px;border:1px solid var(--line);z-index:1}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-weight:500}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-inline-end:6px;vertical-align:-2px}
+.tier{margin-top:28px}
+.tier h3{display:flex;align-items:center;gap:12px;font-size:24px;margin:0 0 6px}
+.tier h3 .chip{color:#fff;font-size:14px;padding:4px 12px;border-radius:999px}
+.tier>p{color:var(--mute);margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;border-top:5px solid var(--t)}
+.card h4{margin:0 0 2px;font-size:21px}.card .en{color:var(--mute);font-size:13px;direction:ltr;text-align:end}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0;font-size:15px}
+.card dt{color:var(--mute)}.card dd{margin:0;font-weight:700;direction:ltr;text-align:end}
+.card p{margin:0;font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.fact{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+.fact b{display:block;font-size:18px;margin-bottom:4px}.fact p{margin:0;color:var(--mute);font-size:15px}
+.risks{counter-reset:r;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.risks li{counter-increment:r;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:14px}
+.risks li:before{content:counter(r);width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.risks b{display:block}.risks p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.method{font-size:14px;color:var(--mute);background:#efe9df;border-radius:18px;padding:18px 20px}
+.method ul{margin:8px 0 0;padding-inline-start:20px}
+.src{font-size:13px;color:var(--mute)}.src a{word-break:break-all}
+footer{background:#0e1d35;color:rgba(255,255,255,.7);font-size:13px;padding:30px 0;margin-top:40px}
+.leaflet-popup-content{font-family:var(--sans);direction:rtl;text-align:right}
+@media(max-width:760px){.nav .l{display:none}#map{height:380px}}
+</style>
+</head>
+<body>
+<nav class="nav"><b>יונתן פבין</b><span class="l"><a href="./">ראשי</a><a href="#map-sec">מפה</a><a href="#areas">אזורים</a><a href="#risks">סיכונים</a><a href="analyze.html">מחשבון עסקאות</a></span><a class="btn" href="./#apply">להגשת מועמדות</a></nav>
+
+<header class="wrap">
+  <span class="eb">מחקר שוק · דצמבר 2026</span>
+  <h1>איפה לקנות בית להשכרה בבירמינגהם, אלבמה.</h1>
+  <p class="lead">סקרנו 20 אזורים במטרופולין בירמינגהם מול תקציב של עד 250 אלף דולר לבית להשכרה ארוכת טווח: מחיר, שכירות, יחס שכירות למחיר, בתי ספר, פשיעה ומחוז מס. כל מספר עם מקור.</p>
+  <div class="call"><b>השורה התחתונה:</b> הפרברים בצפון מחוז ג׳פרסון (פינסון, פולטונדייל, גארדנדייל, קליי) והקצה הדרומי והמזרחי (קלרה, מודי). פלהאם ואלבסטר מתאימים רק לבתים שמתחת למחיר החציוני. מאונטן ברוק, וסטביה הילס, הומווד, הובר, טרוסוויל והלנה יקרים מדי לתקציב הזה.</div>
+</header>
+
+<section class="wrap" id="map-sec">
+  <h2>המפה</h2>
+  <div id="map" role="region" aria-label="מפת האזורים לפי דירוג"></div>
+  <div class="legend"><span><i style="background:var(--A)"></i>A: מתאים למשקיע מרחוק</span><span><i style="background:var(--B)"></i>B: תשואה גבוהה יותר, ניהול תובעני</span><span><i style="background:var(--C)"></i>C: לא לתקציב הזה</span></div>
+</section>
+
+<section class="wrap" id="areas">
+  <h2>האזורים</h2>
+  <div id="tiers"></div>
+</section>
+
+<section class="wrap">
+  <h2>התמונה הכללית</h2>
+  <div class="facts">
+    <div class="fact"><b>אוכלוסייה בצמיחה, בפרברים</b><p>המטרופולין גדל בכ-1.5% מאז 2020 (כ-1.2 מיליון תושבים). הצמיחה בפרברים; העיר בירמינגהם עצמה מאבדת תושבים. <a href="https://parcalabama.org/cities-in-the-north-south-and-east-grow-fastest-central-cities-continue-to-see-population-flow-to-suburbs/" target="_blank" rel="noopener">PARCA</a></p></div>
+    <div class="fact"><b>מעסיק עוגן</b><p>אוניברסיטת UAB מעסיקה יותר מ-28 אלף עובדים, המעסיק הגדול ביותר באלבמה. <a href="https://www.uab.edu/impact/" target="_blank" rel="noopener">UAB</a></p></div>
+    <div class="fact"><b>שכירות יציבה, מחירים מתמתנים</b><p>שכר הדירה עלה כ-1.25% בשנה. מחיר המבוקש החציוני במטרופולין ירד כ-3.3% בשנה, מה שמשפר את כוח המיקוח. <a href="https://www.rentcafe.com/average-rent-market-trends/us/al/birmingham/" target="_blank" rel="noopener">RentCafe</a> · <a href="https://fred.stlouisfed.org/series/MEDLISPRIYY13820" target="_blank" rel="noopener">FRED</a></p></div>
+    <div class="fact"><b>חוק ידידותי לבעלי בתים</b><p>החוק באלבמה אוסר פיקוח מקומי על שכר דירה. במקרה של אי תשלום, החוזה מסתיים 7 ימי עסקים אחרי התראה כתובה. הערכה: 3 עד 6 שבועות לפינוי בהליך לא שנוי במחלוקת. <a href="https://getpocketlaw.com/law/state_alabama/section-11-80-8-1-enactment-of-ordinances-resolutions-etc-controlling-rent-charged-for-leasing-private-property-prohibited_bc4db5ec490a" target="_blank" rel="noopener">Ala. Code 11-80-8.1</a></p></div>
+  </div>
+</section>
+
+<section class="wrap" id="risks">
+  <h2>הסיכונים שצריך לתמחר</h2>
+  <ol class="risks">
+    <li><div><b>מס נכס על רנטל כפול ממס של בעל בית שגר בנכס</b><p>נכס להשכרה מסווג כנראה ב-Class II (שומה של 20%) ולא ב-Class III (10%). תכננו כ-1% מהשווי בשנה, לא את המס שמופיע במודעה. מגבלת העלייה השנתית של 7% בשומה בתוקף רק עד שנת הכספים 2027-28. <a href="https://www.revenue.alabama.gov/tax-types/property-ad-valorem-tax/" target="_blank" rel="noopener">Alabama DOR</a></p></div></li>
+    <li><div><b>ביטוח וסופות טורנדו</b><p>פרמיות הביטוח עלו בכ-37% בחמש שנים, וסיכון הטורנדו מדורג ״גבוה יחסית״ ב-FEMA. צריך הצעת ביטוח למשכיר (DP-3), כולל ההשתתפות העצמית לרוח וברד, לפני התחייבות. <a href="http://www.lendingtree.com/home-insurance/homeowners-insurance-alabama/" target="_blank" rel="noopener">LendingTree</a> · <a href="https://www.weather.gov/bmx/event_01252021" target="_blank" rel="noopener">NWS</a></p></div></li>
+    <li><div><b>התשואות הגבוהות באזורי B כנראה מנופחות</b><p>נתוני השכירות של HUD גבוהים ב-30% עד 41% ממדד השכירות של Zillow בסנטר פוינט, יואיטאון ואדמסוויל. תשואה של 1.1% עד 1.2% עשויה להיות בפועל 0.8% עד 0.9%.</p></div></li>
+    <li><div><b>ריקנות ופשיעה במרכז העיר</b><p>בעיר בירמינגהם עצמה כ-18.7% מהדירות ריקות, ופשיעה אלימה גבוהה. קונים שם רק עם עין של חברת ניהול שמכירה את הרחוב. <a href="https://city-stats.com/alabama/birmingham/housing" target="_blank" rel="noopener">city-stats</a></p></div></li>
+    <li><div><b>בתים ישנים</b><p>בתי Ranch משנות ה-50 וה-60 מביאים סיכון ביסודות, בצנרת הביוב ובמיזוג. בודקים צנרת עם מצלמה ומזמינים בדיקה קונסטרוקטיבית.</p></div></li>
+  </ol>
+</section>
+
+<section class="wrap">
+  <div class="method">
+    <b>איך לקרוא את המספרים</b>
+    <ul>
+      <li>שווי חציוני: מדד Zillow (ZHVI), ספטמבר 2026, דרך city-stats.com.</li>
+      <li>שכירות ל-3 חדרי שינה: HUD FY2027 Small Area Fair Market Rent לפי מיקוד, דרך BNBCalc. זה קירוב, לא שכירות בפועל.</li>
+      <li>יחס שכירות למחיר: שכירות חודשית חלקי שווי חציוני. באזורים יקרים מהתקציב, בית בתוך התקציב יהיה זול מהחציון, והיחס בפועל גבוה יותר.</li>
+      <li>פשיעה: FBI 2024, לכל 1,000 תושבים. בתי ספר: ציון כרטיס הדיווח של אלבמה 2026, ברמת המחוז.</li>
+      <li>הבדיקה הזולה ביותר: להשוות לחוזי השכירות בפועל בנכסים שלנו באדמסוויל ובפולטונדייל, ול-5 עד 10 עסקאות שכירות בכל מיקוד.</li>
+    </ul>
+  </div>
+</section>
+
+<footer><div class="wrap">מחקר שוק לצורכי מידע בלבד. אינו ייעוץ השקעות. הנתונים נכונים לתאריכים המצוינים, ויש לאמת אותם לכל נכס. מפה: © OpenStreetMap contributors.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const WHY = {
+  'Pinson': 'מחיר חציוני בתוך התקציב ויחס שכירות של 0.91%. מעט בתים להשכרה, ואין נתוני פשיעה.',
+  'Calera': 'היחס הטוב ביותר בין האזורים עם בתי ספר טובים (מחוז שלבי). פשיעה נמוכה. בקצה הדרומי, כ-35 עד 40 דקות מבירמינגהם.',
+  'Moody': 'יחס של 0.83% בחציון ופשיעת רכוש נמוכה. ציון בתי הספר לא אומת.',
+  'Fultondale': 'מחיר בתוך התקציב. כבר יש לנו נכסים להשכרה כאן. פשיעת רכוש מעל הממוצע, ועבר כאן מסלול הטורנדו של 2021.',
+  'Gardendale': 'פשיעה נמוכה. כ-0.80% בקנייה של 230 אלף (הערכה).',
+  'Clay': 'גבולי: 0.75% בקנייה של 230 אלף, בדיוק על הסף. מעט בתים להשכרה.',
+  'Pelham': 'רק בתים מתחת לחציון: כ-0.98% ב-230 אלף (הערכה). פשיעה נמוכה מאוד, מעט היצע בתקציב.',
+  'Alabaster': 'רק בתים מתחת לחציון: כ-0.84% ב-230 אלף (הערכה). הפשיעה האלימה הנמוכה ביותר.',
+  'Center Point': 'תשואה גבוהה לפי HUD, אבל אבטלה של 10.1% וכלכלה מקומית חלשה.',
+  'Hueytown': 'תשואה של כ-1.09%, אבל פשיעה אלימה כפולה מהממוצע הארצי.',
+  'Adamsville': 'תשואה של כ-1.2%, אבל הפשיעה האלימה עלתה ב-2024. יש לנו נכסים כאן, הם בדיקת המציאות הטובה ביותר.',
+  'Birmingham east (East Lake, Woodlawn, Roebuck)': 'תשואה גבוהה, אבל פשיעה עירונית גבוהה ושונות גדולה בין רחובות. רק עם חברת ניהול שמכירה את השטח.',
+  'Bessemer': 'הפשיעה הגבוהה ביותר בסקר.',
+  'Irondale': 'יחס של 0.73% גם בקנייה של 230 אלף, מתחת לסף.',
+  'Leeds': 'יחס של 0.66% ב-230 אלף. השכירות נמוכה ביחס למחיר.',
+  'Helena': 'חציון של 365 אלף, מעל התקציב.',
+  'Trussville': 'חציון של 396 אלף, יחס של 0.47%.',
+  'Hoover': 'חציון של 437 אלף, מעל התקציב.',
+  'Crestwood / Avondale / Forest Park': 'לא הצלחנו לאמת מחירים. כנראה מעל התקציב.',
+  'Mountain Brook / Vestavia Hills / Homewood': 'חציון של 564 אלף עד 1.05 מיליון. מחוץ לתקציב.',
+};
+const TIERS = {
+  A: ['A', 'מתאים למשקיע מרחוק', 'עד 250 אלף, דיירים יציבים, בתי ספר סבירים, ויחס שכירות של כ-0.75% ומעלה.'],
+  B: ['B', 'תשואה גבוהה יותר, ניהול תובעני', 'היחס עובר את הסף, אבל יש דגל אדום: פשיעה או אבטלה. מתאים רק עם חברת ניהול חזקה.'],
+  C: ['C', 'לא לתקציב הזה', 'יקר מדי, או שהשכירות נמוכה מדי ביחס למחיר, או פשיעה גבוהה.'],
+};
+const color = t => getComputedStyle(document.documentElement).getPropertyValue('--' + t).trim();
+const usd = n => n == null ? 'לא נמצא' : '$' + Math.round(n).toLocaleString('en-US');
+const pctTxt = r => r == null ? 'לא נמצא' : (r * 100).toFixed(2) + '%';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+fetch('data/birmingham-areas.json').then(r => r.json()).then(areas => {
+  const map = L.map('map', { scrollWheelZoom: false }).setView([33.45, -86.82], 9);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 15, attribution: '© OpenStreetMap contributors' }).addTo(map);
+  areas.forEach(a => {
+    if (a.lat == null) return;
+    L.circleMarker([a.lat, a.lng], { radius: a.tier === 'A' ? 11 : 8, color: '#fff', weight: 2, fillColor: color(a.tier), fillOpacity: .95 })
+      .addTo(map).bindPopup(`<b>${esc(a.nameHe)}</b> (${a.tier})<br>שווי חציוני: ${usd(a.medianValue)}<br>שכירות 3 חדרים: ${usd(a.rent3br)}<br>${esc(WHY[a.name] || '')}`);
+  });
+  document.getElementById('tiers').innerHTML = Object.entries(TIERS).map(([t, [k, title, desc]]) => `
+    <div class="tier"><h3><span class="chip" style="background:var(--${t})">${k}</span>${title}</h3><p>${desc}</p>
+      <div class="cards">${areas.filter(a => a.tier === t).map(a => `
+        <article class="card" style="--t:var(--${t})"><h4>${esc(a.nameHe)}</h4><div class="en">${esc(a.name)} · ${esc(a.county)}</div>
+          <dl><dt>שווי חציוני</dt><dd>${usd(a.medianValue)}</dd><dt>שכירות 3 חדרים</dt><dd>${usd(a.rent3br)}</dd><dt>שכירות חלקי מחיר</dt><dd>${pctTxt(a.rentRatio)}</dd><dt>בתי ספר</dt><dd>${esc(a.schools)}</dd><dt>פשיעה</dt><dd>${esc(a.crime)}</dd></dl>
+          <p>${esc(WHY[a.name] || a.why)}</p>
+          <p class="src">${(a.sources || []).slice(0, 3).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">מקור ${i + 1}</a>`).join(' · ')}</p>
+        </article>`).join('')}</div></div>`).join('');
+}).catch(() => { document.getElementById('tiers').textContent = 'לא הצלחתי לטעון את נתוני האזורים.'; });
+</script>
+</body>
+</html>
