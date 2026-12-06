@@ -110,7 +110,7 @@ a{color:inherit;text-decoration:none}
 .reel video{width:100%;height:100%;object-fit:cover;aspect-ratio:9/16}
 .reel.wide video{position:absolute;inset:0;aspect-ratio:auto;height:100%}
 .tv{display:grid;grid-template-columns:1.3fr 1fr;gap:var(--s4);align-items:center;margin-bottom:var(--s5)}
-.tvimgs{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:440px}
+.tvimgs{position:relative;display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:440px}.tvimgs .cred{position:absolute;bottom:-24px;inset-inline-start:0;font-size:12px;color:var(--mute)}
 .tvimgs img{width:100%;height:100%;object-fit:cover;border-radius:18px}.tvimgs img:first-child{grid-row:span 2}
 .tvtxt h3{font-family:var(--serif);font-weight:900;font-size:clamp(30px,3.2vw,48px);line-height:1.05;margin:12px 0}
 .tvtxt p{color:var(--mute);margin:0 0 var(--s3)}
@@ -242,7 +242,7 @@ footer .wrap{display:grid;gap:10px}
     <span class="eb">הבתים</span>
     <h2 class="h2 rv">ככה נראות העסקאות שלי. את הניסיון הזה אתם מקבלים.</h2>
     <div class="tv rv">
-      <div class="tvimgs"><img src="img/fox-valley-cir-after-exterior.jpg" alt="הבית בווסטביה הילס, מבחוץ" loading="lazy"><img src="img/fox-valley-cir-after-pool.jpg" alt="החצר והבריכה" loading="lazy"><img src="img/fox-valley-cir-after-family-room.jpg" alt="הסלון" loading="lazy"></div>
+      <div class="tvimgs"><img src="img/hh-house3.jpg" alt="הבית בפרק של House Hunters, עם הכיתוב House #3" loading="lazy"><img src="img/hh-kitchen.jpg" alt="המטבח, מתוך הפרק" loading="lazy"><img src="img/hh-living.jpg" alt="הסלון, מתוך הפרק" loading="lazy"><img src="img/hh-pool.jpg" alt="הבריכה, מתוך הפרק" loading="lazy"><img src="img/hh-bath.jpg" alt="חדר הרחצה, מתוך הפרק" loading="lazy"><small class="cred">צילומים מתוך הפרק, HGTV</small></div>
       <div class="tvtxt"><span class="eb">מהטלוויזיה</span><h3>אחד הבתים שלנו הופיע ב-House Hunters של HGTV.</h3><p>וסטביה הילס, אלבמה. הפרק ״Picky Parents in Alabama״.</p><a class="btn g" href="https://www.thetvdb.com/series/house-hunters/episodes/10333447" target="_blank" rel="noopener">לפרטי הפרק ↗</a></div>
     </div>
     <div class="gal">
