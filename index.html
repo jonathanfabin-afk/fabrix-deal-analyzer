@@ -117,9 +117,11 @@ a{color:inherit;text-decoration:none}
 .now{margin-top:var(--s5);display:grid;grid-template-columns:1fr 400px;gap:var(--s4);align-items:center}
 .now h3{font-family:var(--serif);font-weight:900;font-size:clamp(32px,3.6vw,54px);line-height:1.05;margin:12px 0}
 .now p{color:var(--mute);margin:0}
-.ig iframe{width:100%;height:720px;border:0;border-radius:var(--r);background:#fff}
-.ig small{display:block;margin-top:8px;color:var(--mute);font-size:13px}
-@media(max-width:900px){.tv,.now{grid-template-columns:1fr}.tvimgs{height:320px}.ig iframe{height:640px}}
+.igcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:9/12;border-radius:var(--r);color:#fff;text-align:center;background:linear-gradient(rgba(20,41,74,.55),rgba(20,41,74,.85)),url(img/west-lovers-ln-wip-interior.jpg) center/cover;transition:transform .4s var(--ease)}
+.igcard:hover{transform:translateY(-4px)}
+.igcard .play{width:84px;height:84px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:30px;box-shadow:0 20px 50px -15px var(--acc)}
+.igcard b{font-family:var(--serif);font-size:26px}.igcard small{opacity:.85}
+@media(max-width:900px){.tv,.now{grid-template-columns:1fr}.tvimgs{height:320px}.igcard{aspect-ratio:4/3}}
 .yours{margin-top:var(--s5);display:grid;grid-template-columns:1.1fr 1fr;gap:var(--s4);align-items:center;background:var(--navy);color:#fff;border-radius:32px;overflow:hidden}
 .yours img{width:100%;height:100%;min-height:320px;object-fit:cover}
 .yours>div{padding:var(--s4)}.yours .eb{color:var(--acc-hi)}
@@ -261,7 +263,7 @@ footer .wrap{display:grid;gap:10px}
     </div>
     <div class="now rv">
       <div><span class="eb">בעבודה עכשיו</span><h3>הומווד, אלבמה.</h3><p>שיפוץ שנמצא עכשיו בעבודה, עם הצוות שלי בשטח.</p></div>
-      <div class="ig"><iframe src="https://www.instagram.com/reel/Dd_zp29RbnI/embed/" title="סרטון השיפוץ בהומווד, אינסטגרם" loading="lazy" scrolling="no"></iframe><small>הסרטון מתוך האינסטגרם של גיא</small></div>
+      <a class="igcard" href="https://www.instagram.com/reel/Dd_zp29RbnI/" target="_blank" rel="noopener"><span class="play" aria-hidden="true">▶</span><b>לצפייה בסרטון מהשטח</b><small>באינסטגרם של גיא ↗</small></a>
     </div>
     <div class="yours rv">
       <img src="img/sb-fabin-flip-after-exterior-dusk.jpg" alt="בית להשכרה אחרי שיפוץ" loading="lazy">
