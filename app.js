@@ -455,7 +455,13 @@ function saveDeal() {
 
 // ---------- autofill (RentCast) ----------
 const RC = 'https://api.rentcast.io/v1/';
+// Hard stop at the free plan's 50 calls a month, so a key with a card on file never runs into paid overage.
+// ponytail: counted per browser and per calendar month; a second device or a different RentCast billing day isn't seen.
+const RC_LIMIT = 50, RC_PER_LOOKUP = 4;
+const rcMonth = () => 'rcUse:' + new Date().toISOString().slice(0, 7);
+const rcUsed = () => store.get(rcMonth()) || 0;
 async function rc(path, params, key) {
+  store.set(rcMonth(), rcUsed() + 1); // count before sending: a failed call may still be billed
   const res = await fetch(RC + path + '?' + new URLSearchParams(params), { headers: { 'X-Api-Key': key, accept: 'application/json' } });
   if (res.status === 401 || res.status === 403) throw new Error('key');
   if (res.status === 429) throw new Error('limit');
@@ -471,6 +477,10 @@ async function autofill(address) {
   let data = store.get(cacheKey);
   try {
     if (!data) {
+      if (rcUsed() + RC_PER_LOOKUP > RC_LIMIT) {
+        msg.textContent = `הגעתם למכסה החודשית: ${rcUsed()} מתוך ${RC_LIMIT} קריאות ל-RentCast נוצלו. המילוי האוטומטי ייפתח מחדש בתחילת החודש הבא. בינתיים אפשר להזין את המספרים ידנית, וכתובות שכבר נבדקו עדיין נטענות.`;
+        return;
+      }
       const [prop, value, rent, listing] = await Promise.all([
         rc('properties', { address }, key), rc('avm/value', { address, compCount: 5 }, key),
         rc('avm/rent/long-term', { address, compCount: 5 }, key), rc('listings/sale', { address, status: 'Active' }, key),
@@ -533,7 +543,7 @@ $('.tabs').addEventListener('click', e => { const b = e.target.closest('button')
 $('#addr').value = S.address;
 $('#fill').addEventListener('submit', e => { e.preventDefault(); const a = $('#addr').value.trim(); if (a) { S.address = a; autofill(a); } });
 $('#addr').addEventListener('change', e => { S.address = e.target.value.trim(); update(); });
-$('#keybtn').addEventListener('click', () => { $('#keyin').value = store.get('rcKey') || ''; $('#keydlg').showModal(); });
+$('#keybtn').addEventListener('click', () => { $('#keyin').value = store.get('rcKey') || ''; $('#rcuse').textContent = `החודש נוצלו ${rcUsed()} מתוך ${RC_LIMIT} קריאות (בדפדפן הזה). בהגעה ל-${RC_LIMIT} המילוי האוטומטי נעצר עד החודש הבא.`; $('#keydlg').showModal(); });
 $('#keyform').addEventListener('submit', e => { if (e.submitter?.value !== 'ok') return; store.set('rcKey', $('#keyin').value.trim()); const a = $('#addr').value.trim(); if (a && $('#keyin').value.trim()) autofill(a); });
 $('#share').addEventListener('click', async () => {
   const url = location.origin + location.pathname + '#d=' + await pack(dealPayload());
