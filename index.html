@@ -425,8 +425,8 @@ footer .wrap{display:grid;gap:10px}
 </div></footer>
 
 <script>
-// apply form: FormSubmit emails me the lead and auto-replies to the applicant.
-// ponytail: first submission sends FormSubmit's activation email; nothing arrives until it's clicked once.
+// apply form: posts to the Google Apps Script in apply-backend.gs (sheet row + email to me + confirmation to the applicant)
+const APPLY_URL = ''; // the Web app URL from the Apps Script deployment
 (() => {
   const dlg = document.getElementById('applydlg'), f = document.getElementById('applyform'), err = f.querySelector('.err');
   document.querySelectorAll('[data-apply], a[href="#apply"]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); dlg.showModal(); }));
@@ -437,13 +437,12 @@ footer .wrap{display:grid;gap:10px}
     const d = Object.fromEntries(new FormData(f)); if (d._honey) return;
     const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'שולח…';
     try {
-      const res = await fetch('https://formsubmit.co/ajax/jonathan.fabin@gmail.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ 'שם': d.name, 'טלפון': d.phone, email: d.email, 'תקציב': d.budget, 'מתי': d.timing, 'הערות': d.notes || '', _subject: 'מועמד חדש לתוכנית: ' + d.name, _template: 'table', _replyto: d.email,
-          _autoresponse: `שלום ${d.name},\n\nהפרטים שלך נקלטו בהצלחה. תודה שפנית!\nאחזור אליך תוך יומיים עסקים, בטלפון או בוואטסאפ, לתיאום שיחת היכרות קצרה.\n\nיונתן פבין` }) });
+      // text/plain body = no CORS preflight, which Apps Script can't answer
+      const res = await fetch(APPLY_URL, { method: 'POST', body: JSON.stringify(d) });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || j.success === 'false' || j.success === false) throw 0;
+      if (!j.ok) throw 0;
       f.querySelector('.step1').hidden = true; f.querySelector('.step2').hidden = false;
-    } catch { err.textContent = 'השליחה נכשלה. נסו שוב בעוד רגע.'; }
+    } catch { err.textContent = 'השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.'; }
     finally { btn.disabled = false; btn.textContent = 'שליחה ←'; }
   });
 })();
