@@ -26,6 +26,13 @@ const GROUPS = [
     ['buyerClosing', "Investor's closing costs", 0, '$'],
     ['targetBelowArv', 'Minimum % below ARV (your promise)', 15, '%'],
   ]},
+  { t: 'Deal sheet: what you actually did', types: 'resale', f: [
+    ['didVisit', 'Visited the property', false, 'chk'],
+    ['didInspect', 'Professional inspection (report attached)', false, 'chk'],
+    ['didBid', 'Contractor bid for the rehab', false, 'chk'],
+    ['didRent', 'Market rent verified with a property manager', false, 'chk'],
+    ['sheetLang', 'Deal sheet language', 'en', 'sel', '', [['en', 'English'], ['he', 'עברית']]],
+  ]},
   { t: 'Income', types: 'rental brrrr resale', f: [
     ['rent', 'Monthly rent', 1350, '$'],
     ['otherIncome', 'Other monthly income', 0, '$'],
@@ -219,6 +226,7 @@ function renderRental(v) {
     </section>
     <section class="card"><h3>Operating (year 1)</h3>${opTable(r)}
       <p class="note">GRM ${num(r.grm, 1)} · Cap rate on all-in cost ${pct(r.capOnCost)}</p></section>
+    ${stressCard(v)}
     <section class="card"><h3>Max offer</h3>
       <div class="offer">Highest price that still gives
         <select id="om"><option value="coc">cash-on-cash of</option><option value="cap">cap rate of</option><option value="cf">monthly cash flow of</option></select>
@@ -289,20 +297,48 @@ function renderFlip(v) {
       ${best != null ? `<button class="pill a sm" data-use="${Math.floor(best)}">Use this price</button>` : ''}</section>`;
 }
 
+const SHEET = {
+  en: { title: 'Investor deal sheet', arv: 'After-repair value (ARV)', price: 'Your price, all-in', equity: 'Equity on day 1', below: p => `${p} below value`,
+    cf: 'Estimated cash flow / month', cap: 'Cap rate on your price', done: 'What was done before you saw this deal',
+    neg: (a, c) => `Negotiated the purchase: asking ${a}, closed at ${c}`, visit: 'Visited the property', inspect: 'Professional inspection (report attached)',
+    bid: 'Contractor bid for the rehab', rent: r => `Market rent verified: ${r}/mo`, set: (c, b) => `Price set so the numbers work: cap rate ${c}, ${b} below value`,
+    how: t => `How we got to ${t}`, purchase: 'Purchase', rehab: 'Rehab', closings: 'Closing costs', fee: 'Our acquisition fee', total: 'Total',
+    fine: 'Estimates based on the information available today. Verify before you buy.' },
+  he: { title: 'דף עסקה למשקיע', arv: 'שווי אחרי שיפוץ (ARV)', price: 'המחיר שלך, כולל הכול', equity: 'הון עצמי ביום הראשון', below: p => `${p} מתחת לשווי`,
+    cf: 'תזרים חודשי משוער', cap: 'Cap rate על המחיר שלך', done: 'מה נעשה לפני שראית את העסקה',
+    neg: (a, c) => `משא ומתן על הרכישה: מבוקש ${a}, נסגר ב-${c}`, visit: 'ביקור בנכס', inspect: 'בדיקה מקצועית (דוח מצורף)',
+    bid: 'הצעת מחיר מקבלן לשיפוץ', rent: r => `שכירות שוק אומתה: ${r} לחודש`, set: (c, b) => `המחיר נקבע כך שהמספרים עובדים: cap rate ${c}, ${b} מתחת לשווי`,
+    how: t => `איך הגענו ל-${t}`, purchase: 'רכישה', rehab: 'שיפוץ', closings: 'עלויות סגירה', fee: 'דמי האיתור שלנו', total: 'סה"כ',
+    fine: 'הערכות לפי המידע הקיים היום. יש לאמת לפני רכישה.' },
+};
+
+function stressCard(v) {
+  const rows = C.stress(v);
+  return `<section class="card"><h3>Stress test</h3><table class="t"><tr><th>If…</th><th>Cash flow / mo</th><th>Cash-on-cash</th></tr>
+    ${rows.map(x => `<tr class="${x.name.startsWith('All') ? 'sub' : ''}"><td>${x.name}</td><td class="${x.cf < 0 ? 'neg' : ''}">${usd(x.cf / 12)}</td><td>${pct(x.coc)}</td></tr>`).join('')}</table>
+    <p class="note">A deal worth buying still cash flows in the last row.</p></section>`;
+}
+
 function renderResale(v) {
-  const r = C.resale(v), b = r.buyer;
-  const sheet = `${S.address ? `<p class="addr">${esc(S.address)}</p>` : ''}
+  const r = C.resale(v), b = r.buyer, L = SHEET[v.sheetLang] || SHEET.en;
+  const done = [
+    r.negotiated > 0 && L.neg(usd(v.asking), usd(v.contract)),
+    v.didVisit && L.visit, v.didInspect && L.inspect, v.didBid && L.bid, v.didRent && L.rent(usd(v.rent)),
+    L.set(pct(b.capOnCost), pct(r.belowArv)),
+  ].filter(Boolean);
+  const sheet = `<div dir="${v.sheetLang === 'he' ? 'rtl' : 'ltr'}" lang="${v.sheetLang}"><h3>${L.title}</h3>
+    ${S.address ? `<p class="addr" dir="ltr">${esc(S.address)}</p>` : ''}
     <table class="t sheet">
-      ${row('After-repair value (ARV)', usd(v.arv))}
-      ${row('Your price, all-in', usd(r.buyerAllIn))}
-      ${row('Equity on day 1', `${usd(r.equity)} <small>(${pct(r.belowArv)} below value)</small>`, 'tot')}</table>
-    <h4>What was done before you saw this deal</h4>
-    <ul class="checks">${r.negotiated > 0 ? `<li class="ok">Negotiated the purchase: asking ${usd(v.asking)}, closed at ${usd(v.contract)}</li>` : ''}
-      <li class="ok">Property visit, inspection and contractor bid</li><li class="ok">Market rent verified: ${usd(v.rent)}/mo</li>
-      <li class="ok">Price set so the numbers work: cap rate ${pct(b.capOnCost)}, ${pct(r.belowArv)} below value</li></ul>
-    <h4>How we got to ${usd(r.buyerAllIn)}</h4>
-    <table class="t">${row('Purchase', usd(v.contract))}${row('Rehab', usd(v.rehab))}${row('Closings', usd(r.yourCosts + v.buyerClosing))}
-      ${row('Our acquisition fee', usd(v.margin))}${row('Total', usd(r.buyerAllIn), 'tot')}</table>`;
+      ${row(L.arv, usd(v.arv))}
+      ${row(L.price, usd(r.buyerAllIn))}
+      ${row(L.equity, `${usd(r.equity)} <small>(${L.below(pct(r.belowArv))})</small>`, 'tot')}
+      ${row(L.cf, usd(b.cf / 12))}${row(L.cap, pct(b.capOnCost))}</table>
+    <h4>${L.done}</h4>
+    <ul class="checks">${done.map(t => `<li class="ok">${t}</li>`).join('')}</ul>
+    <h4>${L.how(usd(r.buyerAllIn))}</h4>
+    <table class="t">${row(L.purchase, usd(v.contract))}${row(L.rehab, usd(v.rehab))}${row(L.closings, usd(r.yourCosts + v.buyerClosing))}
+      ${row(L.fee, usd(v.margin))}${row(L.total, usd(r.buyerAllIn), 'tot')}</table>
+    <p class="note">${L.fine}</p></div>`;
   return `
     <div class="kpis">
       ${kpi('Your profit', usd(r.yourProfit), tone(r.yourProfit >= 10000, r.yourProfit > 0))}
@@ -319,8 +355,9 @@ function renderResale(v) {
       ${row('Contract price', usd(v.contract))}${row(v.exit === 'double' ? 'Two closings' : 'Assignment closing', usd(r.yourCosts))}
       ${row('Your margin', usd(v.margin))}${row('Price to investor', usd(r.buyerPrice), 'tot')}</table>
       <p class="note">${v.exit === 'double' ? 'Double close: the margin is not shown on the seller\'s statement. Two closing fees.' : 'Assignment: your fee appears on the ALTA statement, seen by seller and buyer.'} Alabama (Ala. Code 8-42-2) requires written disclosures in both. Confirm with your attorney.</p></section>
-    <section class="card dealsheet"><h3>Investor deal sheet</h3>${sheet}
-      <button class="pill g sm" onclick="window.print()">Print / save as PDF</button></section>
+    <section class="card dealsheet">${sheet}
+      <button class="pill g sm" type="button" id="printsheet">Print / save as PDF</button></section>
+    ${stressCard({ ...v, price: r.buyerPrice, closing: v.buyerClosing, inspection: 0, otherCosts: 0, acqFee: 0 })}
     <section class="card"><h3>Investor's operating numbers</h3>${opTable(b)}</section>`;
 }
 
@@ -347,7 +384,26 @@ function refreshKeepFocus(sel) {
 document.addEventListener('click', e => {
   const u = e.target.closest('[data-use]');
   if (u) { S.v.price = +u.dataset.use; S.auto = S.auto.filter(a => a !== 'price'); syncInputs(); update(); }
+  if (e.target.id === 'printsheet') { document.body.classList.add('print-sheet'); window.print(); document.body.classList.remove('print-sheet'); }
+  const ld = e.target.closest('[data-load]'), dl = e.target.closest('[data-del]');
+  if (ld) { const d = deals()[+ld.dataset.load]; S = { ...S, ...d, v: { ...DEFAULTS, ...d.v }, auto: [] }; $('#addr').value = S.address; $('#savedlg').close(); syncInputs(); renderProp(); update(); }
+  if (dl) { const list = deals(); const d = list[+dl.dataset.del]; if (confirm(`Delete "${d.name}"?`)) { list.splice(+dl.dataset.del, 1); store.set('deals', list); renderSaved(); } }
 });
+
+// ---------- saved deals (this browser only) ----------
+const deals = () => store.get('deals') || [];
+function renderSaved() {
+  const list = deals();
+  $('#savedlist').innerHTML = list.length ? list.map((d, i) => `<li><button type="button" class="lnk" data-load="${i}"><b>${esc(d.name)}</b>
+    <span>${TYPES[d.type] || ''} · ${new Date(d.at).toLocaleDateString()}</span></button>
+    <button type="button" class="x" data-del="${i}" aria-label="Delete ${esc(d.name)}">×</button></li>`).join('') : '<li class="empty">No saved deals yet.</li>';
+}
+function saveDeal() {
+  const name = $('#savename').value.trim() || S.address || 'Untitled deal';
+  const list = deals().filter(d => d.name !== name);
+  list.unshift({ name, at: Date.now(), type: S.type, address: S.address, v: S.v, prop: S.prop });
+  store.set('deals', list); $('#savename').value = ''; renderSaved();
+}
 
 // ---------- autofill (RentCast) ----------
 const RC = 'https://api.rentcast.io/v1/';
@@ -433,4 +489,6 @@ $('#share').addEventListener('click', async () => {
   setTimeout(() => { $('#share').textContent = 'Share deal'; }, 2000);
 });
 $('#reset').addEventListener('click', () => { S = { type: S.type, address: '', v: { ...DEFAULTS }, auto: [], prop: null }; $('#addr').value = ''; history.replaceState(null, '', location.pathname); syncInputs(); renderProp(); update(); });
+$('#savedbtn').addEventListener('click', () => { renderSaved(); $('#savename').placeholder = S.address || 'Deal name'; $('#savedlg').showModal(); });
+$('#savebtn').addEventListener('click', saveDeal);
 syncInputs(); renderProp(); update();

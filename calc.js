@@ -156,6 +156,20 @@ export function resale(i) {
     yourProfit: i.margin, buyer: r };
 }
 
+// What happens to cash flow when things go wrong.
+export function stress(i) {
+  const loan = i.financing !== 'cash';
+  const bad = { rent: i.rent * 0.9, vacancyPct: i.vacancyPct + 5, rehab: i.rehab * 1.2, ...(loan ? { rate: i.rate + 1 } : {}) };
+  const cases = [
+    ['Rent 10% lower', { rent: bad.rent }],
+    ['Vacancy +5 points', { vacancyPct: bad.vacancyPct }],
+    ['Rehab 20% over budget', { rehab: bad.rehab }],
+    ...(loan ? [['Rate +1 point', { rate: bad.rate }]] : []),
+    ['All of the above', bad],
+  ];
+  return cases.map(([name, d]) => { const r = rental({ ...i, ...d }); return { name, cf: r.cf, coc: r.coc }; });
+}
+
 // Max purchase price that still hits a target. metric: 'coc' | 'cap' | 'cf' (monthly cash flow)
 export function maxOffer(i, metric, target) {
   const f = (price) => {

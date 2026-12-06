@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { pmt, balance, amortization, irr, rental, brrrr, flip, resale, maxOffer, partners } from './calc.js';
+import { pmt, balance, amortization, irr, rental, brrrr, flip, resale, maxOffer, partners, stress } from './calc.js';
 
 const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
 
@@ -61,5 +61,12 @@ near(b.cashLeft, 112500 - (97500 - 3000));
 // Partners: fee moves from partner 2 to partner 1
 const pr = partners(100000, 10000, { acqFee: 10000, feeToP1: true, p1Capital: 50, p1Earnings: 50, p2WantedRoi: 10 });
 near(pr.p1, 45000); near(pr.p2, 55000);
+
+// Stress: every scenario is worse than base, "all" is the worst
+const st = stress({ ...base, financing: 'loan' });
+assert.equal(st.length, 5);
+st.forEach(x => assert.ok(x.cf <= f.cf));
+assert.ok(st.at(-1).cf <= Math.min(...st.map(x => x.cf)));
+assert.equal(stress(base).length, 4); // no rate case for cash
 
 console.log('calc ok');

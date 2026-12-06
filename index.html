@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deal Analyzer</title>
+<title>Fabrix Deal Analyzer</title>
+<link rel="icon" type="image/png" href="fabrix.png">
 <meta name="description" content="Analyze US real estate deals: buy & hold rentals, BRRRR, fix & flip and resale. Autofill from public data.">
 <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
 <style>
-:root{--acc:#3a86ff;--on:#fff;--ink:#121212;--paper:#f3f1ec;--mute:#6b6862;--line:color-mix(in srgb,var(--ink) 12%,var(--paper));--card:#fbfaf7;--good:#0f9d58;--warn:#c98a00;--bad:#d93025}
+:root{--acc:#b45309;--on:#fff;--ink:#16202e;--paper:#f8f5f0;--navy:#1b3557;--mute:#6b6862;--line:color-mix(in srgb,var(--ink) 12%,var(--paper));--card:#fbfaf7;--good:#0f9d58;--warn:#c98a00;--bad:#d93025}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:'General Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
@@ -15,20 +16,20 @@ a{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
 
 .nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:50;width:min(1200px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 22px;border-radius:999px;background:rgba(18,18,18,.6);backdrop-filter:blur(14px) saturate(160%);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-.nav .b{font-weight:600;font-size:17px;letter-spacing:-.01em}.nav .acts{display:flex;gap:8px}
+.nav .b{font-weight:600;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}.nav .b img{width:30px;height:30px;border-radius:8px}.nav .b small{font-weight:500;opacity:.7;font-size:15px}.nav .acts{display:flex;gap:8px}
 .pill{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:600;font-size:15px;white-space:nowrap;cursor:pointer;transition:transform .25s cubic-bezier(.16,1,.3,1)}
 .pill:hover{transform:translateY(-2px)}.pill:active{transform:scale(.97)}
 .pill.a{background:var(--acc);color:var(--on)}.pill.g{background:transparent;border:1.5px solid currentColor;color:inherit}
 .nav .pill.g{background:rgba(255,255,255,.1)}.pill.sm{padding:8px 14px;font-size:14px}
 
-.hero{position:relative;overflow:hidden;isolation:isolate;background:color-mix(in srgb,var(--acc) 55%,#0b0b12);color:#fff;padding:150px 0 70px}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:var(--navy);color:#fff;padding:150px 0 70px}
 .hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;z-index:2;background:linear-gradient(transparent,var(--paper));pointer-events:none}
 .aur{position:absolute;inset:-30%;z-index:0;pointer-events:none;filter:blur(10px)}
 .aur i{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;opacity:.9}
 .aur i:nth-child(1){background:radial-gradient(circle,var(--acc) 0,transparent 65%);left:0;top:5%;animation:b1 9s ease-in-out infinite alternate}
-.aur i:nth-child(2){background:radial-gradient(circle,color-mix(in srgb,var(--acc) 30%,#ff3cac) 0,transparent 65%);left:40%;top:-5%;animation:b2 10s ease-in-out infinite alternate}
-.aur i:nth-child(3){background:radial-gradient(circle,color-mix(in srgb,var(--acc) 30%,#ffd23f) 0,transparent 65%);left:20%;top:40%;animation:b3 11s ease-in-out infinite alternate}
-.aur i:nth-child(4){background:radial-gradient(circle,color-mix(in srgb,var(--acc) 25%,#2bd2ff) 0,transparent 65%);left:55%;top:35%;animation:b1 8s ease-in-out infinite alternate-reverse}
+.aur i:nth-child(2){background:radial-gradient(circle,#2f5d96 0,transparent 65%);left:40%;top:-5%;animation:b2 10s ease-in-out infinite alternate}
+.aur i:nth-child(3){background:radial-gradient(circle,color-mix(in srgb,var(--acc) 55%,#ffb347) 0,transparent 65%);left:20%;top:40%;animation:b3 11s ease-in-out infinite alternate}
+.aur i:nth-child(4){background:radial-gradient(circle,#24497a 0,transparent 65%);left:55%;top:35%;animation:b1 8s ease-in-out infinite alternate-reverse}
 @keyframes b1{50%{transform:translate(45%,10%) scale(1.35)}to{transform:translate(20%,45%) scale(.9)}}
 @keyframes b2{50%{transform:translate(-45%,25%) scale(.8)}to{transform:translate(-10%,50%) scale(1.3)}}
 @keyframes b3{50%{transform:translate(40%,-40%) scale(1.4)}to{transform:translate(-25%,-15%) scale(1)}}
@@ -36,7 +37,7 @@ a{color:inherit;text-decoration:none}
 .wrap{width:min(1200px,calc(100% - 32px));margin:0 auto;position:relative;z-index:3}
 .eb{display:inline-flex;align-items:center;gap:12px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:22px}.eb:before{content:"";width:34px;height:2px;background:currentColor}
 h1{font-size:clamp(40px,6vw,88px);line-height:.96;letter-spacing:-.045em;font-weight:600;margin:0;max-width:15ch;text-shadow:0 2px 30px rgba(0,0,0,.2)}
-h1 em{font-style:normal;color:color-mix(in srgb,var(--acc) 30%,#fff)}
+h1 em{font-style:normal;color:#f6b37a}
 .hero p.lead{font-size:clamp(17px,1.5vw,21px);line-height:1.5;max-width:46ch;margin:22px 0 30px;opacity:.88}
 .search{display:flex;gap:8px;padding:8px;border-radius:999px;background:rgba(255,255,255,.95);max-width:720px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
 .search input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:17px;padding:0 16px;color:var(--ink)}
@@ -76,8 +77,10 @@ select{font:inherit;font-size:15px;font-weight:600;color:var(--ink);border:1.5px
 .kpi span{font-size:12.5px;opacity:.7;font-weight:500}.kpi b{font-size:clamp(20px,2vw,28px);letter-spacing:-.03em;font-weight:600;font-variant-numeric:tabular-nums}
 .card .kpi{background:color-mix(in srgb,var(--ink) 6%,var(--paper));color:var(--ink)}
 .t{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-.t td,.t th{padding:8px 0;border-bottom:1px solid var(--line);text-align:right}
-.t td:first-child,.t th:first-child,.t td.l{text-align:left}
+.t td,.t th{padding:8px 0;border-bottom:1px solid var(--line);text-align:end}
+.t td:first-child,.t th:first-child,.t td.l{text-align:start}
+.t td.neg{color:var(--bad);font-weight:600}
+[dir=rtl] .checks li,[dir=rtl] h3,[dir=rtl] h4{font-family:system-ui,sans-serif}
 .t th{font-size:12.5px;color:var(--mute);font-weight:600}
 .t.num td,.t.num th{padding-left:10px;white-space:nowrap}
 .t tr.sub td{font-weight:600}.t tr.tot td{font-weight:700;border-bottom:0;font-size:16px}
@@ -107,15 +110,19 @@ dialog::backdrop{background:rgba(10,10,14,.55);backdrop-filter:blur(8px)}
 dialog h3{font-size:24px;letter-spacing:-.03em;margin:0 0 10px}dialog p{color:var(--mute);line-height:1.5;margin:0 0 14px;font-size:15px}
 dialog p a{color:var(--acc);text-decoration:underline}
 dialog .in{margin-bottom:16px}dialog menu{display:flex;gap:8px;justify-content:flex-end;padding:0;margin:0}
+.saverow{display:flex;gap:8px;margin-bottom:14px}.saverow .in{flex:1;margin:0}
+.saved{list-style:none;padding:0;margin:0 0 16px;max-height:50vh;overflow:auto}.saved li{display:flex;align-items:center;border-top:1px solid var(--line)}
+.saved .lnk{flex:1;text-align:start;background:none;border:0;font:inherit;padding:12px 4px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:2px}.saved .lnk span{font-size:13px;color:var(--mute)}
+.saved .x{border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer;width:40px;height:40px;border-radius:50%}.saved .x:hover{background:var(--line)}.saved .empty{color:var(--mute);padding:12px 0}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:min(1200px,calc(100% - 32px));margin:0 auto;padding:26px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 
 @media(max-width:960px){.grid{grid-template-columns:1fr}.results{position:static}.kpis{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.fields{grid-template-columns:1fr}.nav .acts .g{display:none}.search{border-radius:24px;flex-direction:column}.search input{padding:12px}.search .pill{justify-content:center}.kpis.three{grid-template-columns:1fr}.card{padding:18px 16px}}
-@media print{.nav,.hero,.inputs,footer,.pill,#prop .links{display:none!important}.grid{display:block}.results{position:static}.card{break-inside:avoid;border-color:#ccc}.kpi{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}}
+@media print{.nav,.hero,.inputs,footer,.pill,#prop .links,dialog{display:none!important}.print-sheet #prop,.print-sheet #rtitle,.print-sheet #results>:not(.dealsheet){display:none!important}.grid{display:block}.results{position:static}.card{break-inside:avoid;border-color:#ccc}.kpi{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}}
 </style>
 </head>
 <body>
-<nav class="nav"><span class="b">Deal Analyzer</span><span class="acts"><button class="pill g sm" id="reset" type="button">New deal</button><button class="pill a sm" id="share" type="button">Share deal</button></span></nav>
+<nav class="nav"><span class="b"><img src="fabrix.png" alt="">Fabrix <small>Deal Analyzer</small></span><span class="acts"><button class="pill g sm" id="savedbtn" type="button">Saved deals</button><button class="pill g sm" id="reset" type="button">New deal</button><button class="pill a sm" id="share" type="button">Share deal</button></span></nav>
 
 <header class="hero">
   <div class="aur"><i></i><i></i><i></i><i></i></div>
@@ -140,7 +147,15 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:
   </div>
 </main>
 
-<footer><span>Created by Jonathan Fabin</span><span>Estimates only. Verify every number before you buy.</span></footer>
+<footer><span>Fabrix Deal Analyzer</span><span>Estimates only. Verify every number before you buy.</span></footer>
+
+<dialog id="savedlg">
+  <h3>Saved deals</h3>
+  <p>Saved in this browser only. Use "Share deal" to send a deal to someone.</p>
+  <div class="saverow"><div class="in"><input id="savename" type="text" aria-label="Deal name" autocomplete="off"></div><button class="pill a sm" id="savebtn" type="button">Save current deal</button></div>
+  <ul id="savedlist" class="saved"></ul>
+  <form method="dialog"><menu><button class="pill g sm">Close</button></menu></form>
+</dialog>
 
 <dialog id="keydlg">
   <form method="dialog" id="keyform">
