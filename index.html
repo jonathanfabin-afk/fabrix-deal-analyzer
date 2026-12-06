@@ -109,6 +109,17 @@ a{color:inherit;text-decoration:none}
 .reel{border-radius:var(--r);overflow:hidden;position:relative;background:#000}
 .reel video{width:100%;height:100%;object-fit:cover;aspect-ratio:9/16}
 .reel.wide video{position:absolute;inset:0;aspect-ratio:auto;height:100%}
+.tv{display:grid;grid-template-columns:1.3fr 1fr;gap:var(--s4);align-items:center;margin-bottom:var(--s5)}
+.tvimgs{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:440px}
+.tvimgs img{width:100%;height:100%;object-fit:cover;border-radius:18px}.tvimgs img:first-child{grid-row:span 2}
+.tvtxt h3{font-family:var(--serif);font-weight:900;font-size:clamp(30px,3.2vw,48px);line-height:1.05;margin:12px 0}
+.tvtxt p{color:var(--mute);margin:0 0 var(--s3)}
+.now{margin-top:var(--s5);display:grid;grid-template-columns:1fr 400px;gap:var(--s4);align-items:center}
+.now h3{font-family:var(--serif);font-weight:900;font-size:clamp(32px,3.6vw,54px);line-height:1.05;margin:12px 0}
+.now p{color:var(--mute);margin:0}
+.ig iframe{width:100%;height:720px;border:0;border-radius:var(--r);background:#fff}
+.ig small{display:block;margin-top:8px;color:var(--mute);font-size:13px}
+@media(max-width:900px){.tv,.now{grid-template-columns:1fr}.tvimgs{height:320px}.ig iframe{height:640px}}
 .yours{margin-top:var(--s5);display:grid;grid-template-columns:1.1fr 1fr;gap:var(--s4);align-items:center;background:var(--navy);color:#fff;border-radius:32px;overflow:hidden}
 .yours img{width:100%;height:100%;min-height:320px;object-fit:cover}
 .yours>div{padding:var(--s4)}.yours .eb{color:var(--acc-hi)}
@@ -172,7 +183,7 @@ footer .wrap{display:grid;gap:10px}
       <h1 data-slot="headline">עשיתי עסקאות של מיליוני דולרים. <em>עכשיו אני פותח את הדלת לקומץ משקיעים.</em></h1>
       <p class="sub" data-slot="sub">בית להשכרה בעסקה של עד 250 אלף דולר, באזור בירמינגהם, אלבמה, עם ליווי צמוד ממי שעשה עסקאות של מעל 2.5 מיליון דולר. הצוות שלי בשטח בודק, אני קונה קודם, והעמלה שלי כתובה בשורה נפרדת בדף העסקה.</p>
       <div class="acts"><a class="btn a" href="#apply">להגשת מועמדות ←</a><a class="btn g" href="#proof">לראות את הבתים</a></div>
-      <div class="trust"><img src="img/jonathan-fabin-headshot-square.jpg" alt="יונתן פבין"><span>יונתן פבין · קונה, משפץ ומוכר בתים באלבמה ובטקסס</span></div>
+      <div class="trust"><img src="img/jonathan-fabin-headshot-square.jpg" alt="יונתן פבין"><span>יונתן פבין · אחד הבתים שלנו הופיע ב-House Hunters של HGTV</span></div>
     </div>
     <div>
       <figure class="ba" style="--p:50%">
@@ -228,6 +239,10 @@ footer .wrap{display:grid;gap:10px}
   <div class="wrap">
     <span class="eb">הבתים</span>
     <h2 class="h2 rv">ככה נראות העסקאות שלי. את הניסיון הזה אתם מקבלים.</h2>
+    <div class="tv rv">
+      <div class="tvimgs"><img src="img/fox-valley-cir-after-exterior.jpg" alt="הבית בווסטביה הילס, מבחוץ" loading="lazy"><img src="img/fox-valley-cir-after-pool.jpg" alt="החצר והבריכה" loading="lazy"><img src="img/fox-valley-cir-after-family-room.jpg" alt="הסלון" loading="lazy"></div>
+      <div class="tvtxt"><span class="eb">מהטלוויזיה</span><h3>אחד הבתים שלנו הופיע ב-House Hunters של HGTV.</h3><p>וסטביה הילס, אלבמה. הפרק ״Picky Parents in Alabama״.</p><a class="btn g" href="https://www.thetvdb.com/series/house-hunters/episodes/10333447" target="_blank" rel="noopener">לפרטי הפרק ↗</a></div>
+    </div>
     <div class="gal">
       <figure class="ba w6 rv"><img src="img/panorama-pl-before-kitchen.jpg" alt="מטבח לפני" loading="lazy"><img class="after" src="img/panorama-pl-after-kitchen.jpg" alt="מטבח אחרי" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="מטבח, לפני ואחרי"><figcaption>אזור בירמינגהם · מטבח</figcaption></figure>
       <figure class="ba w6 rv"><img src="img/haviland-dr-before-kitchen.jpg" alt="מטבח לפני" loading="lazy"><img class="after" src="img/haviland-dr-after-kitchen.jpg" alt="מטבח אחרי" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="מטבח שני, לפני ואחרי"><figcaption>אזור בירמינגהם · מטבח</figcaption></figure>
@@ -235,7 +250,7 @@ footer .wrap{display:grid;gap:10px}
       <figure class="ph w4 rv"><img src="img/overton-rd-after-bathroom.jpg" alt="חדר רחצה משופץ" loading="lazy"><figcaption>מאונטן ברוק · חדר רחצה</figcaption></figure>
       <figure class="ba w6 rv"><img src="img/panorama-pl-before-living.jpg" alt="סלון לפני" loading="lazy"><img class="after" src="img/panorama-pl-after-living.jpg" alt="סלון אחרי" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="סלון, לפני ואחרי"><figcaption>אזור בירמינגהם · סלון</figcaption></figure>
       <figure class="ba w6 rv"><img src="img/lakeside-dr-before-kitchen.jpg" alt="מטבח לפני" loading="lazy"><img class="after" src="img/lakeside-dr-after-kitchen.jpg" alt="מטבח אחרי" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="מטבח שלישי, לפני ואחרי"><figcaption>אזור בירמינגהם · מטבח</figcaption></figure>
-      <figure class="ph w4 rv"><img src="img/fox-valley-cir-after-pool.jpg" alt="חצר עם בריכה" loading="lazy"><figcaption>וסטביה הילס, אלבמה</figcaption></figure>
+      <figure class="ph w4 rv"><img src="img/overton-rd-after-kitchen.jpg" alt="מטבח משופץ" loading="lazy"><figcaption>מאונטן ברוק · מטבח</figcaption></figure>
       <figure class="ph w4 rv"><img src="img/fox-valley-cir-after-kitchen.jpg" alt="מטבח משופץ" loading="lazy"><figcaption>וסטביה הילס · מטבח</figcaption></figure>
       <figure class="ph w4 rv"><img src="img/briarcliff-rd-after-kitchen.jpg" alt="מטבח משופץ" loading="lazy"><figcaption>בירמינגהם · מטבח</figcaption></figure>
     </div>
@@ -243,6 +258,10 @@ footer .wrap{display:grid;gap:10px}
       <figure class="reel rv"><video src="vid/haviland-reel.mp4" poster="vid/haviland-reel.jpg" muted loop playsinline preload="none" aria-label="סיור בבית משופץ"></video><figcaption>סיור בבית אחרי שיפוץ</figcaption></figure>
       <figure class="reel rv"><video src="vid/panorama-reel.mp4" poster="vid/panorama-reel.jpg" muted loop playsinline preload="none" aria-label="סיור בבית משופץ נוסף"></video><figcaption>עוד בית, אחרי שיפוץ</figcaption></figure>
       <figure class="reel wide rv"><video src="vid/panorama-onsite.mp4" poster="vid/panorama-onsite.jpg" muted loop playsinline preload="none" aria-label="צילום מהשטח באמצע שיפוץ"></video><figcaption>מהשטח, באמצע השיפוץ</figcaption></figure>
+    </div>
+    <div class="now rv">
+      <div><span class="eb">בעבודה עכשיו</span><h3>הומווד, אלבמה.</h3><p>שיפוץ שנמצא עכשיו בעבודה, עם הצוות שלי בשטח.</p></div>
+      <div class="ig"><iframe src="https://www.instagram.com/reel/Dd_zp29RbnI/embed/" title="סרטון השיפוץ בהומווד, אינסטגרם" loading="lazy" scrolling="no"></iframe><small>הסרטון מתוך האינסטגרם של גיא</small></div>
     </div>
     <div class="yours rv">
       <img src="img/sb-fabin-flip-after-exterior-dusk.jpg" alt="בית להשכרה אחרי שיפוץ" loading="lazy">
