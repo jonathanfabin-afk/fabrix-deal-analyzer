@@ -378,7 +378,7 @@ function renderResale(v) {
       ${row('Your margin', usd(v.margin))}${row('Price to investor', usd(r.buyerPrice), 'tot')}</table>
       <p class="note">${v.exit === 'double' ? 'Double close: the margin is not shown on the seller\'s statement. Two closing fees.' : 'Assignment: your fee appears on the ALTA statement, seen by seller and buyer.'} Alabama (Ala. Code 8-42-2) requires written disclosures in both. Confirm with your attorney.</p></section>
     <section class="card dealsheet">${sheet}
-      <button class="pill g sm" type="button" id="printsheet">Print / save as PDF</button></section>
+      <button class="pill g sm pdfbtn" type="button">Download PDF</button></section>
     ${stressCard({ ...v, price: r.buyerPrice, closing: v.buyerClosing, inspection: 0, otherCosts: 0, acqFee: 0 })}
     <section class="card"><h3>Investor's operating numbers</h3>${opTable(b)}</section>`;
 }
@@ -407,11 +407,34 @@ function refreshKeepFocus(sel) {
 document.addEventListener('click', e => {
   const u = e.target.closest('[data-use]');
   if (u) { S.v.price = +u.dataset.use; S.auto = S.auto.filter(a => a !== 'price'); syncInputs(); update(); }
-  if (e.target.id === 'printsheet') { document.body.classList.add('print-sheet'); window.print(); document.body.classList.remove('print-sheet'); }
+  if (e.target.closest('.pdfbtn')) downloadPdf(e.target.closest('.pdfbtn'));
   const ld = e.target.closest('[data-load]'), dl = e.target.closest('[data-del]');
   if (ld) { const d = deals()[+ld.dataset.load]; S = { ...S, ...d, v: { ...DEFAULTS, ...d.v }, auto: [] }; $('#addr').value = S.address; $('#savedlg').close(); syncInputs(); renderProp(); update(); }
   if (dl) { const list = deals(); const d = list[+dl.dataset.del]; if (confirm(`Delete "${d.name}"?`)) { list.splice(+dl.dataset.del, 1); store.set('deals', list); renderSaved(); } }
 });
+
+// ---------- PDF: the investor-facing deal page, rendered in the browser ----------
+const PDF_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+async function downloadPdf(btn) {
+  const label = btn.textContent; btn.textContent = 'Preparing PDF…'; btn.disabled = true;
+  const wasView = document.body.classList.contains('view');
+  try {
+    if (!window.html2pdf) await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = PDF_LIB; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+    setViewHeader();
+    document.body.classList.add('view', 'pdf'); // same layout as the deal page: no inputs, no internal numbers
+    const name = (S.address || TYPES[S.type]).replace(/[^\w\- ,]+/g, '').trim() || 'deal';
+    await html2pdf().set({
+      margin: [8, 8], filename: `${name} - Fabrix deal.pdf`, image: { type: 'jpeg', quality: 0.95 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#f8f5f0' },
+      jsPDF: { unit: 'mm', format: 'letter' }, pagebreak: { mode: ['css', 'avoid-all'] },
+    }).from($('main')).save();
+  } catch { alert('Could not create the PDF. Check the connection and try again.'); }
+  finally { document.body.classList.remove('pdf'); if (!wasView) document.body.classList.remove('view'); btn.textContent = label; btn.disabled = false; }
+}
+function setViewHeader() {
+  $('#vtitle').textContent = S.address || TYPES[S.type] + ' deal';
+  $('#vmeta').textContent = TYPES[S.type] + ' · ' + new Date(S.at || Date.now()).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
 
 // ---------- saved deals (this browser only) ----------
 const deals = () => store.get('deals') || [];
@@ -499,8 +522,7 @@ function renderProp() {
 await load();
 if (VIEW) {
   document.body.classList.add('view');
-  $('#vtitle').textContent = S.address || TYPES[S.type] + ' deal';
-  $('#vmeta').textContent = TYPES[S.type] + (S.at ? ' · ' + new Date(S.at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+  setViewHeader();
   $('#editcopy').addEventListener('click', async () => { location.hash = 'e=' + await pack(dealPayload()); location.reload(); });
 }
 buildInputs();
