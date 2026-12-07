@@ -426,7 +426,7 @@ footer .wrap{display:grid;gap:10px}
 
 <script>
 // apply form: posts to the Google Apps Script in apply-backend.gs (sheet row + email to me + confirmation to the applicant)
-const APPLY_URL = ''; // the Web app URL from the Apps Script deployment
+const APPLY_URL = 'https://script.google.com/macros/s/AKfycbxZ46XY3MjAc3br7QCux3ZhXmlx1mO3zUBeAgXtpPd7m6Ww_4AQ0Un58nY25xJWfOY/exec'; // the Web app URL from the Apps Script deployment
 (() => {
   const dlg = document.getElementById('applydlg'), f = document.getElementById('applyform'), err = f.querySelector('.err');
   document.querySelectorAll('[data-apply], a[href="#apply"]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); dlg.showModal(); }));
