@@ -12,12 +12,11 @@ function doPost(e) {
     budget = s('budget', 60), timing = s('timing', 60), notes = s('notes', 2000);
   if (!name || phone.replace(/\D/g, '').length < 9 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return out({ ok: false });
 
-  // ponytail: one submission per email per 10 minutes, so the form can't be used to spam an inbox
-  const cache = CacheService.getScriptCache();
-  if (cache.get(email.toLowerCase())) return out({ ok: true });
-  cache.put(email.toLowerCase(), '1', 600);
-
+  // every submission is saved; only the emails are skipped for a repeat within 10 minutes (anti-spam)
   SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].appendRow([new Date(), name, phone, email, budget, timing, notes]);
+  const cache = CacheService.getScriptCache(), key = email.toLowerCase();
+  if (cache.get(key)) return out({ ok: true });
+  cache.put(key, '1', 600);
 
   const esc = x => x.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rows = [['שם', name], ['טלפון', phone], ['מייל', email], ['תקציב', budget], ['מתי', timing], ['הערות', notes]]
