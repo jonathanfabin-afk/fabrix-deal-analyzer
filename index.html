@@ -211,15 +211,19 @@ footer .wrap{display:grid;gap:10px}
 /* apply form */
 #applydlg{border:0;border-radius:24px;padding:0;width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);background:var(--paper);color:var(--ink)}
 #applydlg::backdrop{background:rgba(10,14,22,.6);backdrop-filter:blur(6px)}
-#applyform{position:relative;padding:32px 28px 28px}
-#applyform h3{font-family:var(--serif);font-weight:900;font-size:30px;margin:0 0 6px}
-#applyform p{color:var(--mute);margin:0 0 18px}
-#applyform label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px;margin-bottom:14px}
-#applyform input:not([type=checkbox]),#applyform select,#applyform textarea{font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+#applyform{position:relative;padding:26px 24px 22px}
+#applyform h3{font-family:var(--serif);font-weight:900;font-size:28px;margin:0 0 4px}
+#applyform p{color:var(--mute);margin:0 0 14px}
+#applyform label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:15px;margin-bottom:12px;min-width:0}
+#applyform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){#applyform .two{grid-template-columns:1fr;gap:0}}
+#applyform input:not([type=checkbox]),#applyform select,#applyform textarea{width:100%;min-width:0;font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+#applyform textarea{resize:vertical}
 #applyform :is(input,select,textarea):focus-visible{outline:3px solid var(--acc-hi);outline-offset:1px}
 #applyform .ck{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:14px;color:var(--mute)}
 #applyform .ck input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--acc)}
-#applyform .hp{position:absolute;left:-9999px}
+#applyform .hp{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+#applydlg{overflow-x:hidden}
 #applyform .err{color:#c0392b;font-weight:600;min-height:1em;margin:0 0 10px}
 #applyform .btn{width:100%;justify-content:center}
 #applyform .x{position:absolute;top:12px;inset-inline-end:12px;width:40px;height:40px;border:0;border-radius:50%;background:none;font-size:26px;color:var(--mute);cursor:pointer}
@@ -400,12 +404,16 @@ footer .wrap{display:grid;gap:10px}
     <div class="step1">
       <h3 id="applyh">הגשת מועמדות</h3>
       <p>כמה פרטים, ואחזור אליכם לשיחת היכרות קצרה.</p>
-      <label>שם מלא<input name="name" required autocomplete="name"></label>
-      <label>טלפון (וואטסאפ)<input name="phone" type="tel" required autocomplete="tel" dir="ltr" placeholder="050-0000000" pattern="[0-9+\-\s()]{9,}"></label>
-      <label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr"></label>
-      <label>סכום שאתם שוקלים להשקיע<select name="budget" required><option value="">בחרו</option><option>עד 100 אלף דולר</option><option>100 עד 175 אלף דולר</option><option>175 עד 250 אלף דולר</option><option>עדיין לא יודע</option></select></label>
-      <label>מתי תרצו לקנות?<select name="timing" required><option value="">בחרו</option><option>בשלושת החודשים הקרובים</option><option>בחצי השנה הקרובה</option><option>רק מתחיל לבדוק</option></select></label>
-      <label>משהו שחשוב שאדע? (לא חובה)<textarea name="notes" rows="3"></textarea></label>
+      <label>שם מלא<input name="name" required autocomplete="name" autofocus></label>
+      <div class="two">
+        <label>טלפון (וואטסאפ)<input name="phone" type="tel" required autocomplete="tel" dir="ltr" placeholder="050-0000000" pattern="[0-9+\-\s()]{9,}"></label>
+        <label>מייל<input name="email" type="email" required autocomplete="email" dir="ltr"></label>
+      </div>
+      <div class="two">
+        <label>סכום להשקעה<select name="budget" required><option value="">בחרו</option><option>עד 100 אלף דולר</option><option>100 עד 175 אלף דולר</option><option>175 עד 250 אלף דולר</option><option>עדיין לא יודע</option></select></label>
+        <label>מתי תרצו לקנות?<select name="timing" required><option value="">בחרו</option><option>בשלושת החודשים הקרובים</option><option>בחצי השנה הקרובה</option><option>רק מתחיל לבדוק</option></select></label>
+      </div>
+      <label>משהו שחשוב שאדע? (לא חובה)<textarea name="notes" rows="2"></textarea></label>
       <input name="_honey" type="text" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
       <label class="ck"><input name="consent" type="checkbox" required> אני מסכים/ה שיונתן פבין ייצור איתי קשר בטלפון, בוואטסאפ ובמייל בנוגע לתוכנית.</label>
       <p class="err" role="alert"></p>
@@ -430,6 +438,7 @@ const APPLY_URL = 'https://script.google.com/macros/s/AKfycbxZ46XY3MjAc3br7QCux3
 (() => {
   const dlg = document.getElementById('applydlg'), f = document.getElementById('applyform'), err = f.querySelector('.err');
   document.querySelectorAll('[data-apply], a[href="#apply"]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); dlg.showModal(); }));
+  if (/[?&]apply\b/.test(location.search)) dlg.showModal(); // direct link straight to the form
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
   f.addEventListener('submit', async e => {
     e.preventDefault(); err.textContent = '';
