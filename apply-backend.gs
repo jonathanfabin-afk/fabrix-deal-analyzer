@@ -24,7 +24,7 @@ function doPost(e) {
   MailApp.sendEmail({ to: OWNER, replyTo: email, subject: 'מועמד חדש לתוכנית: ' + name,
     htmlBody: `<div dir="rtl"><table>${rows}</table><p><a href="https://wa.me/${phone.replace(/\D/g, '').replace(/^0/, '972')}">לפתוח וואטסאפ איתו</a></p></div>` });
   MailApp.sendEmail({ to: email, name: 'יונתן פבין', replyTo: OWNER, subject: 'הפרטים שלך נקלטו',
-    htmlBody: `<div dir="rtl" style="font-size:15px;line-height:1.6">שלום ${esc(name)},<br><br>הפרטים שלך נקלטו בהצלחה. תודה שפנית!<br>אחזור אליך תוך יומיים עסקים, בטלפון או בוואטסאפ, לתיאום שיחת היכרות קצרה.<br><br>יונתן פבין</div>` });
+    htmlBody: `<div dir="rtl" style="font-size:15px;line-height:1.6">שלום ${esc(name)},<br><br>הפרטים שלך נקלטו בהצלחה. תודה שפנית!<br>אחזור אליך תוך שני ימי עסקים, בטלפון או בוואטסאפ, לתיאום שיחת היכרות קצרה.<br><br>יונתן פבין</div>` });
   return out({ ok: true });
 }
 
