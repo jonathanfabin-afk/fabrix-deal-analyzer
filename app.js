@@ -196,7 +196,7 @@ function syncInputs(except) {
 const kpi = (label, value, tone = '', cls = '') => `<div class="kpi ${tone} ${cls}"><span>${label}</span><b>${value}</b></div>`;
 const tone = (ok, warn) => ok ? 'good' : warn ? 'warn' : 'bad';
 const row = (a, b, cls = '') => `<tr class="${cls}"><td>${a}</td><td>${b}</td></tr>`;
-const checks = list => `<ul class="checks">${list.map(([ok, t]) => `<li class="${ok ? 'ok' : 'no'}">${t}</li>`).join('')}</ul>`;
+const checks = list => `<ul class="checks">${list.map(([ok, t]) => `<li class="${ok == null ? 'info' : ok ? 'ok' : 'no'}">${t}</li>`).join('')}</ul>`;
 
 function opTable(r) {
   return `<table class="t">${row('שכירות ברוטו (שנה)', usd(r.gross))}${row('תקופות ריקות', usd(-r.vacancy))}${row('הכנסה בפועל', usd(r.egi), 'sub')}
@@ -249,7 +249,8 @@ function renderRental(v) {
       // A turnkey rental bought on the market closes near value; the return is the cash flow. The 15%-below target lives in
       // the flip / BRRRR / investor-deal tabs, where renovation or a negotiated buy creates the margin.
       [v.price <= v.arv, `מחיר הרכישה ${usd(v.price)} מול שווי ${usd(v.arv)}: ${v.arv ? (v.price <= v.arv ? pct(1 - v.price / v.arv) + ' מתחת לשווי' : pct(v.price / v.arv - 1) + ' מעל השווי') : ''} (יעד: לא לשלם מעל השווי)`],
-      [r.onePct >= 0.01, `השכירות היא ${pct(r.onePct, 2)} ממחיר + שיפוץ (כלל ה-${ISO('1%')})`],
+      // ponytail: informational only - the 1% rule fails most homes above ~$120K that still cash-flow
+      [null, `השכירות היא ${pct(r.onePct, 2)} ממחיר + שיפוץ (לידיעה: כלל ה-${ISO('1%')} מתקיים בעיקר בבתים זולים)`],
       ...(r.dscr != null ? [[r.dscr >= 1.25, `יחס כיסוי חוב (DSCR) ${ISO(num(r.dscr))} (מלווים רוצים ${ISO('1.25+')})`]] : []),
       [r.breakEvenOcc <= 0.85, `תפוסת איזון ${pct(r.breakEvenOcc)}`],
     ])}</section>
@@ -291,7 +292,7 @@ function metricsCard(v, r, allIn = false) {
     ${m('הכנסה תפעולית נטו (NOI)', usd(r.noi), r.noi > 0, false, `השכירות בשנה אחרי כל ההוצאות (ניהול, תחזוקה, מס, ביטוח, ריקות), לפני החזר ההלוואה.`)}
     ${r.dscr != null ? m('יחס כיסוי חוב (DSCR)', ISO(num(r.dscr)), r.dscr >= 1.25, r.dscr >= 1, `כמה פעמים ההכנסה הנקייה מכסה את החזר ההלוואה. בנקים דורשים ${ISO('1.25')} ומעלה.`) : ''}
     ${m('תפוסת איזון', pct(r.breakEvenOcc), r.breakEvenOcc <= 0.85, r.breakEvenOcc <= 0.95, `אחוז התפוסה שמתחתיו הנכס כבר לא מכסה את עצמו. נמוך יותר, בטוח יותר.`)}
-    ${m('כלל ה-1%', pct(r.onePct, 2), r.onePct >= 0.01, r.onePct >= 0.008, `שכירות חודשית חלקי מחיר + שיפוץ. ${ISO('1%')} ומעלה נחשב טוב.`)}
+    ${m('כלל ה-1%', pct(r.onePct, 2), null, null, `שכירות חודשית חלקי מחיר + שיפוץ. כלל אצבע מהיר: ${ISO('1%')} ומעלה מתקיים בעיקר בבתים זולים. התזרים והתשואה על ההון הם המדד האמיתי.`)}
     ${m('מכפיל שכירות (GRM)', ISO(num(r.grm, 1)), null, null, `מחיר הנכס חלקי השכירות השנתית. נמוך יותר פירושו שהנכס זול ביחס לשכירות.`)}
   </div></section>`;
 }
