@@ -582,6 +582,12 @@ buildInputs();
 $('.tabs').innerHTML = Object.entries(TYPES).map(([t, l]) => `<button role="tab" data-t="${t}">${l}</button>`).join('');
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.type = b.dataset.t; syncInputs(); update(); } });
 $('#addr').value = S.address;
+// ponytail: owner gate is a remembered ?me flag, not auth. Fine because the RentCast key lives only in the owner's browser.
+if (new URLSearchParams(location.search).has('me')) store.set('owner', true);
+if (!store.get('owner')) {
+  $('#fill').style.display = $('.fillrow').style.display = 'none';
+  $('.lead').textContent = 'הזינו את מספרי העסקה וראו תזרים, תשואה ואת המחיר הגבוה ביותר שעוד עובד. קיבלתם ממני ניתוח מוכן? הוא נפתח כאן עם כל המספרים.';
+}
 $('#fill').addEventListener('submit', e => { e.preventDefault(); const a = $('#addr').value.trim(); if (a) { S.address = a; autofill(a); } });
 $('#addr').addEventListener('change', e => { S.address = e.target.value.trim(); update(); });
 $('#keybtn').addEventListener('click', () => { $('#keyin').value = store.get('rcKey') || ''; $('#rcday').value = store.get('rcCycleDay') || 1; $('#rcused').value = rcUsed(); $('#keydlg').showModal(); });
