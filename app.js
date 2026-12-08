@@ -99,7 +99,7 @@ const SHOW = {
   flipRehabPct: s => s.flipLoanPct > 0, flipRate: s => s.flipLoanPct > 0, flipPoints: s => s.flipLoanPct > 0,
 };
 const TYPES = { rental: 'קנייה להשכרה', brrrr: 'שיפוץ ומחזור', flip: 'פליפ', resale: 'עסקה למשקיע' };
-const PTYPE = { 'Single Family': 'בית פרטי', 'Multi-Family': 'רב משפחתי', Condo: 'דירה בבניין', Townhouse: 'בית טורי', Manufactured: 'בית טרומי', Apartment: 'דירה', Land: 'מגרש' };
+const PTYPE = { single_family: 'בית פרטי', multi_family: 'רב משפחתי', condos: 'דירה בבניין', condo: 'דירה בבניין', townhomes: 'בית טורי', townhouse: 'בית טורי', mobile: 'בית טרומי', apartment: 'דירה', land: 'מגרש', farm: 'חווה' };
 
 const DEFAULTS = {};
 GROUPS.forEach(g => g.f.forEach(([id, , d]) => { if (!(id in DEFAULTS)) DEFAULTS[id] = d; }));
@@ -538,7 +538,7 @@ function renderProp() {
   const q = encodeURIComponent(S.address);
   const fact = (l, v) => v ? `<div><span>${l}</span><b>${esc(v)}</b></div>` : '';
   host.hidden = false;
-  host.innerHTML = `<div class="ph"><div><h3>${esc(S.address)}</h3>
+  host.innerHTML = `<div class="ph"><div><h3 dir="ltr" style="text-align:right">${esc(S.address)}</h3>
       <div class="facts">${fact('חדרי שינה', p.bedrooms)}${fact('חדרי רחצה', p.bathrooms)}${fact('רגל רבוע', p.squareFootage?.toLocaleString('en-US'))}${fact('שנת בנייה', p.yearBuilt)}${fact('סוג', PTYPE[p.propertyType] || String(p.propertyType || '').replace(/_/g, ' '))}
       ${fact('מכירה אחרונה', p.lastSalePrice ? usd(p.lastSalePrice) + (p.lastSaleDate ? ' · ' + p.lastSaleDate.slice(0, 10) : '') : '')}
       ${fact('מוצע למכירה', listing?.price ? usd(listing.price) + (listing.daysOnMarket != null ? ` · ${listing.daysOnMarket} ימים` : '') : '')}
