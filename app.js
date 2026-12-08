@@ -1,4 +1,4 @@
-import * as C from './calc.js?v=10';
+import * as C from './calc.js?v=11';
 
 // ---------- field schema ----------
 // [id, label, default, kind ($ % n yr mo sel chk), hint?]
@@ -571,7 +571,9 @@ function applyRealtor({ home: h, rents }, address) {
   if (forSale) { set('price', h.list_price); set('asking', h.list_price); }
   set('arv', C.median(est));
   const r = C.rentFromComps(rents || [], d.beds);
-  set('rent', r?.rent);
+  const lease = C.leaseRent(h.description?.text); // a rent the listing says is already being paid beats the zip median
+  set('rent', lease || r?.rent);
+  set('insurance', 12 * ((h.mortgage?.estimate?.monthly_payment_details || []).find(x => x.type === 'home_insurance')?.amount || 0));
   const tax = (h.tax_history || []).filter(t => t.tax > 0).sort((p, q) => q.year - p.year)[0];
   set('taxes', tax?.tax);
   set('hoa', h.hoa?.fee);
@@ -582,7 +584,7 @@ function applyRealtor({ home: h, rents }, address) {
   S.auto = filled;
   S.prop = { prop: { bedrooms: d.beds, bathrooms: d.baths, squareFootage: d.sqft, yearBuilt: d.year_built, propertyType: d.type, lastSalePrice: h.last_sold_price },
     value: est.length ? { priceRangeLow: Math.min(...est), priceRangeHigh: Math.max(...est), n: est.length } : null,
-    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year, id: h.property_id, desc: h.description?.text || '' };
+    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year, id: h.property_id, lease, desc: h.description?.text || '' };
   S.address = ad.line ? `${ad.line}, ${ad.city}, ${ad.state_code} ${ad.postal_code}` : address;
   $('#addr').value = S.address;
   $('#fillmsg').textContent = !filled.length ? 'לא נמצאו נתונים לנכס. הזינו את המספרים ידנית.'
@@ -614,7 +616,7 @@ function renderProp() {
       ${S.prop.rehab.maybe?.length ? `<p class="note"><b>אפשרי, לא נכלל בתקציב</b> (Fabrix לא בטוח שצריך):</p><div class="scroll"><table class="t num">${S.prop.rehab.maybe.map(l => `<tr><td class="l">${esc(l.description)}</td><td>${[...new Set((l.evidence || []).map(e => e.photo_index + 1))].join(', ') || '—'}</td><td>${ISO(esc(l.qty))} ${esc(UNIT[String(l.unit).toLowerCase()] || l.unit)}</td><td>${usd(l.qty * l.unit_cost_p50)}</td></tr>`).join('')}</table></div>` : ''}
       ${S.prop.rehab.photos.length ? `<div class="rphotos">${S.prop.rehab.photos.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt="תמונה ${i + 1}"><span>${i + 1}</span></a>`).join('')}</div>` : ''}
       ${S.prop.rehab.unknowns.length ? `<p class="note">לא ניתן לראות בתמונות: ${esc(S.prop.rehab.unknowns.join(' · '))}</p>` : ''}</details>` : ''}
-    <p class="note">נתונים: realtor.com. השווי הוא חציון ${val?.n || ''} הערכות אוטומטיות למצב הנוכחי (עדכנו לפי השיפוץ). השכירות היא חציון ${rent?.n || ''} דירות להשכרה באותו מיקוד. מס הנכס הוא של ${S.prop.taxYear || 'השנה האחרונה'} אצל הבעלים הנוכחי: באלבמה בית להשכרה נישום ב-20% במקום 10% לבית מגורים של בעליו, כך שהמס שלכם יכול לצאת כפול.</p>`;
+    <p class="note">נתונים: realtor.com. השווי הוא חציון ${val?.n || ''} הערכות אוטומטיות למצב הנוכחי (עדכנו לפי השיפוץ). ${S.prop.lease ? `השכירות היא ${usd(S.prop.lease)}, מה שהמודעה אומרת שהבית מושכר בו היום (חציון האזור בטווח שלמעלה).` : `השכירות היא חציון ${rent?.n || ''} דירות להשכרה באותו מיקוד.`} הביטוח הוא הערכת realtor לבית מגורים: ביטוח משכיר יוצא בדרך כלל קצת יותר. מס הנכס הוא של ${S.prop.taxYear || 'השנה האחרונה'} אצל הבעלים הנוכחי: באלבמה בית להשכרה נישום ב-20% במקום 10% לבית מגורים של בעליו, כך שהמס שלכם יכול לצאת כפול.</p>`;
 }
 
 // ---------- boot ----------

@@ -206,3 +206,10 @@ export function rentFromComps(rents, beds) {
   }
   return p.length ? { rent: median(p), n: p.length, low: Math.min(...p), high: Math.max(...p) } : null;
 }
+
+// Rent the listing says the house already earns ("Renting for $1,200", "leased at $950/mo"); null when it says none.
+export function leaseRent(text) {
+  const m = String(text || '').match(/\b(?:rent(?:ed|ing|s)?|lease[ds]?)\b[^$.]{0,40}\$\s?(\d{1,2},\d{3}|\d{3,5})(?![\d,])/i);
+  const n = m ? +m[1].replace(',', '') : 0;
+  return n >= 300 && n <= 10000 ? n : null;
+}
