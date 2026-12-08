@@ -521,13 +521,18 @@ function applyRealtor({ home: h, rents }, address) {
   const tax = (h.tax_history || []).filter(t => t.tax > 0).sort((p, q) => q.year - p.year)[0];
   set('taxes', tax?.tax);
   set('hoa', h.hoa?.fee);
+  // Demo defaults belong to no house: after a lookup they would drive the checks, so reset them to this property.
+  if (!forSale && est.length) S.v.price = Math.round(C.median(est)); // off-market: no asking price, the offer starts at value
+  S.v.rehab = 0; // the data can't see condition; a budget is entered only when the house needs work
+  S.v.closing = Math.round(S.v.price * 0.02); // ponytail: buyer closing as 2% of price, a rule of thumb; edit when the title quote arrives
   S.auto = filled;
   S.prop = { prop: { bedrooms: d.beds, bathrooms: d.baths, squareFootage: d.sqft, yearBuilt: d.year_built, propertyType: d.type, lastSalePrice: h.last_sold_price },
     value: est.length ? { priceRangeLow: Math.min(...est), priceRangeHigh: Math.max(...est), n: est.length } : null,
     rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year };
   S.address = ad.line ? `${ad.line}, ${ad.city}, ${ad.state_code} ${ad.postal_code}` : address;
   $('#addr').value = S.address;
-  $('#fillmsg').textContent = filled.length ? `מולאו ${filled.length} שדות. השדות המסומנים הגיעו מהנתונים: בדקו אותם ועדכנו כרצונכם.` : 'לא נמצאו נתונים לנכס. הזינו את המספרים ידנית.';
+  $('#fillmsg').textContent = !filled.length ? 'לא נמצאו נתונים לנכס. הזינו את המספרים ידנית.'
+    : `מולאו ${filled.length} שדות מהנתונים (מסומנים). ${forSale ? '' : 'הבית לא מוצע למכירה כרגע, אז מחיר הרכישה הוזן לפי השווי: עדכנו אותו להצעה שלכם. '}תקציב השיפוץ הוא 0 ועלויות הסגירה 2% מהמחיר: עדכנו אם הבית צריך שיפוץ.`;
   syncInputs(); renderProp(); update();
 }
 
