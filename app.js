@@ -1,11 +1,11 @@
-import * as C from './calc.js?v=7';
+import * as C from './calc.js?v=8';
 
 // ---------- field schema ----------
 // [id, label, default, kind ($ % n yr mo sel chk), hint?]
 const GROUPS = [
   { t: 'רכישה', types: 'rental brrrr flip', f: [
     ['price', 'מחיר רכישה', 120000, '$'],
-    ['arv', 'שווי אחרי שיפוץ (ARV)', 150000, '$', 'השווי אחרי השיפוץ. המילוי האוטומטי שם כאן הערכת שווי למצב הנוכחי: עדכנו אותה.'],
+    ['arv', 'שווי השוק (אחרי שיפוץ, אם יש)', 150000, '$', 'שווי השוק של הבית. אם אין שיפוץ: השווי כמו שהוא היום. אם יש: השווי אחרי השיפוץ. המילוי האוטומטי שם כאן הערכה למצב הנוכחי.'],
     ['rehab', 'תקציב שיפוץ', 12000, '$'],
     ['closing', 'עלויות סגירה', 3000, '$'],
     ['inspection', 'בדיקת נכס', 500, '$'],
@@ -21,7 +21,7 @@ const GROUPS = [
     ['margin', 'דמי האיתור שלי', 10000, '$'],
   ]},
   { t: 'הצד של המשקיע', types: 'resale', f: [
-    ['arv', 'שווי אחרי שיפוץ (ARV)', 150000, '$'],
+    ['arv', 'שווי השוק (אחרי שיפוץ, אם יש)', 150000, '$'],
     ['rehab', 'תקציב שיפוץ', 12000, '$'],
     ['buyerClosing', 'עלויות סגירה של המשקיע', 0, '$'],
     ['targetBelowArv', 'מינימום % מתחת לשווי (ההבטחה שלך)', 15, '%'],
@@ -262,9 +262,9 @@ function renderRental(v) {
     <section class="card"><h3>תפעול (שנה ראשונה)</h3>${opTable(r)}
       <p class="note">מכפיל שכירות ${ISO(num(r.grm, 1))} · תשואה נטו על העלות הכוללת ${pct(r.capOnCost)}</p></section>
     ${stressCard(v)}
-    <section class="card priv"><h3>הצעה מקסימלית</h3>
+    <section class="card"><h3>הצעה מקסימלית (MAO)</h3>
       <div class="offer">המחיר הגבוה ביותר שעדיין נותן
-        <select id="om"><option value="coc">תשואה על ההון של</option><option value="cap">תשואה נטו של</option><option value="cf">תזרים חודשי של</option></select>
+        <select id="om"><option value="coc">תשואה על ההון של</option><option value="cap">תשואה נטו של</option><option value="cf">תזרים חודשי של</option><option value="below">הנחה מהשווי של</option></select>
         <input id="ot" type="text" inputmode="decimal" value="${offerTarget.target}"> <span>${offerTarget.metric === 'cf' ? '$' : '%'}</span></div>
       <p class="big">${best == null ? 'לא ניתן להגיע בשום מחיר' : usd(best)}</p>
       ${best != null ? `<button class="pill a sm" data-use="${Math.floor(best)}">השתמשו במחיר הזה</button>` : ''}
@@ -347,7 +347,7 @@ function renderFlip(v) {
       ${row(`מכירה (${ISO(v.sellPct + '%')})`, usd(r.selling))}${row('עלות כוללת', usd(r.totalCost), 'sub')}
       ${row('מחיר מכירה (שווי)', usd(v.arv))}${row('רווח', usd(r.profit), 'tot')}</table>
       <p class="note">הון נדרש: <b>${usd(r.cashIn)}</b>${r.loan ? ` · הלוואה ${usd(r.loan)}` : ''}</p></section>
-    <section class="card priv"><h3>הצעה מקסימלית</h3>
+    <section class="card"><h3>הצעה מקסימלית (MAO)</h3>
       <div class="offer">המחיר הגבוה ביותר שעדיין משאיר רווח של <span>$</span><input id="ft" type="text" inputmode="decimal" value="${target.toLocaleString('en-US')}"></div>
       <p class="big">${best == null ? 'לא ניתן להגיע' : usd(best)}</p>
       ${best != null ? `<button class="pill a sm" data-use="${Math.floor(best)}">השתמשו במחיר הזה</button>` : ''}</section>`;
@@ -422,7 +422,7 @@ function update() {
 
 // results-panel controls (max offer)
 document.addEventListener('change', e => {
-  if (e.target.id === 'om') { S.offer = { metric: e.target.value, target: e.target.value === 'cf' ? 200 : e.target.value === 'cap' ? 8 : 8 }; update(); $('#om').value = S.offer.metric; }
+  if (e.target.id === 'om') { S.offer = { metric: e.target.value, target: e.target.value === 'cf' ? 200 : e.target.value === 'below' ? 15 : 8 }; update(); $('#om').value = S.offer.metric; }
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'ot') { S.offer = { metric: $('#om').value, target: parse(e.target.value) }; refreshKeepFocus('#ot'); }

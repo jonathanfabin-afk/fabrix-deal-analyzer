@@ -170,11 +170,11 @@ export function stress(i) {
   return cases.map(([name, d]) => { const r = rental({ ...i, ...d }); return { name, cf: r.cf, coc: r.coc }; });
 }
 
-// Max purchase price that still hits a target. metric: 'coc' | 'cap' | 'cf' (monthly cash flow)
+// Max purchase price that still hits a target. metric: 'coc' | 'cap' | 'cf' (monthly cash flow) | 'below' (all-in % below value)
 export function maxOffer(i, metric, target) {
   const f = (price) => {
     const r = rental({ ...i, price });
-    return metric === 'coc' ? (r.coc ?? -Infinity) : metric === 'cap' ? r.capRate : r.cf / 12;
+    return metric === 'coc' ? (r.coc ?? -Infinity) : metric === 'cap' ? r.capRate : metric === 'below' ? r.belowArv : r.cf / 12;
   };
   return solveDown(f, target, 1, Math.max(i.arv, i.price, 1) * 3);
 }
