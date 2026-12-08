@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { pmt, balance, amortization, irr, rental, brrrr, flip, resale, maxOffer, partners, stress } from './calc.js';
+import { median, rentFromComps, pmt, balance, amortization, irr, rental, brrrr, flip, resale, maxOffer, partners, stress } from './calc.js';
 
 const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
 
@@ -75,3 +75,9 @@ assert.equal(stress(base).length, 4); // no rate case for cash
 near(resale({ ...base, contract: 95000, exit: 'direct', resaleClosingA: 1500, resaleClosingB: 1500, margin: 10000, rehab: 12000, buyerClosing: 3000, arv: 150000, targetBelowArv: 15 }).buyerAllIn, 120000);
 
 console.log('calc ok');
+
+// Rent from rental comps: same beds first, widened until 3, else whatever exists
+const R = [[2, 895], [2, 1000], [2, 1125], [3, 1400], [3, 1500], [1, 700]];
+near(rentFromComps(R, 2).rent, 1000); near(rentFromComps(R, 5).n, 6);
+near(rentFromComps([[2, 900]], 2).rent, 900);
+if (rentFromComps([], 2) !== null || median([3, 1, 2, 10]) !== 2.5) throw new Error('rent comps');

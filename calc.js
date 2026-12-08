@@ -195,3 +195,14 @@ export function partners(cashIn, annualCf, i) {
   const p2Needed = annualCf > 0 ? (i.p2WantedRoi / 100) * p2 / annualCf : null;
   return { p1, p2, p1Cf, p2Cf, p1Roi: p1 > 0 ? p1Cf / p1 : null, p2Roi: p2 > 0 ? p2Cf / p2 : null, p2Needed };
 }
+
+export const median = a => { const x = [...a].sort((p, q) => p - q), m = x.length >> 1; return x.length ? (x.length % 2 ? x[m] : (x[m - 1] + x[m]) / 2) : null; };
+// Rent from same-bed rentals in the zip; widened to +-1 bed, then all, until there are at least 3.
+export function rentFromComps(rents, beds) {
+  let p = [];
+  for (const ok of [b => b === beds, b => Math.abs(b - beds) <= 1, () => true]) {
+    p = rents.filter(([b]) => beds == null || ok(b)).map(([, price]) => price);
+    if (p.length >= 3) break;
+  }
+  return p.length ? { rent: median(p), n: p.length, low: Math.min(...p), high: Math.max(...p) } : null;
+}

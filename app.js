@@ -1,4 +1,4 @@
-import * as C from './calc.js?v=9';
+import * as C from './calc.js?v=10';
 
 // ---------- field schema ----------
 // [id, label, default, kind ($ % n yr mo sel chk), hint?]
@@ -480,72 +480,54 @@ function saveDeal() {
   store.set('deals', list); $('#savename').value = ''; renderSaved();
 }
 
-// ---------- autofill (RentCast) ----------
-const RC = 'https://api.rentcast.io/v1/';
-// Hard stop at the free plan's 50 calls a month, so a key with a card on file never runs into paid overage.
-// ponytail: counted per browser and per calendar month; a second device or a different RentCast billing day isn't seen.
-const RC_LIMIT = 50, RC_PER_LOOKUP = 4;
-// The period follows RentCast's billing day (set in Data settings), not the calendar month.
-function rcPeriodStart(now = new Date()) {
-  const day = Math.min(28, Math.max(1, store.get('rcCycleDay') || 1)); // ponytail: days 29-31 treated as 28
-  const d = new Date(now.getFullYear(), now.getMonth(), day);
-  if (now < d) d.setMonth(d.getMonth() - 1);
-  return d;
+// ---------- autofill (realtor.com) ----------
+// Suggest answers the browser directly (CORS allows this origin); the property query has no CORS, so it goes
+// through the Apps Script relay (apply-backend.gs doGet): one property per call, its details + the rentals in its zip.
+const SUGGEST = 'https://parser-external.geo.moveaws.com/suggest';
+const RELAY = 'https://script.google.com/macros/s/AKfycbxZ46XY3MjAc3br7QCux3ZhXmlx1mO3zUBeAgXtpPd7m6Ww_4AQ0Un58nY25xJWfOY/exec';
+const suggested = new Map(); // datalist label -> realtor property id
+async function suggest(text, limit = 6) {
+  const res = await fetch(`${SUGGEST}?input=${encodeURIComponent(text)}&client_id=rdc-home&limit=${limit}&area_types=address`);
+  const rows = res.ok ? (await res.json()).autocomplete || [] : [];
+  return rows.filter(r => r.mpr_id).map(r => ({ label: `${r.line}, ${r.city}, ${r.state_code} ${r.postal_code}`, id: r.mpr_id }));
 }
-const rcMonth = () => 'rcUse:' + rcPeriodStart().toISOString().slice(0, 10);
-const rcUsed = () => store.get(rcMonth()) || 0;
-const rcLeft = () => Math.max(0, RC_LIMIT - rcUsed());
-function showRcLeft() {
-  const el = $('#rcleft'); if (!el) return;
-  el.hidden = !store.get('rcKey');
-  const left = rcLeft();
-  el.textContent = `נותרו ${left} מתוך ${RC_LIMIT} קריאות חינם (כ-${Math.floor(left / RC_PER_LOOKUP)} כתובות)`;
-  el.classList.toggle('low', left < RC_PER_LOOKUP * 3);
-}
-async function rc(path, params, key) {
-  store.set(rcMonth(), rcUsed() + 1); showRcLeft(); // count before sending: conservative, RentCast bills only successful calls
-  const res = await fetch(RC + path + '?' + new URLSearchParams(params), { headers: { 'X-Api-Key': key, accept: 'application/json' } });
-  if (res.status === 401 || res.status === 403) throw new Error('key');
-  if (res.status === 429) throw new Error('limit');
-  if (!res.ok) return null;
-  return res.json();
-}
-async function autofill(address) {
-  const key = store.get('rcKey');
-  if (!key) { $('#fillmsg').textContent = 'לנכס מזילו: פתחו את דף הנכס בזילו ולחצו על הסימנייה "זילו ← מחשבון".'; return; }
+async function autofill(input) {
   const msg = $('#fillmsg');
-  msg.textContent = 'מושך רשומות ציבוריות, הערכת שווי ושכירות…';
-  const cacheKey = 'rc:' + address.toLowerCase().trim();
-  let data = store.get(cacheKey);
+  msg.textContent = 'מאתר את הכתובת…';
+  let id = suggested.get(input), address = input;
   try {
+    if (!id) { const [hit] = await suggest(input, 1); if (hit) ({ id, label: address } = hit); }
+    if (!id) { msg.textContent = 'הכתובת לא נמצאה. נסו לבחור אותה מהרשימה שנפתחת בזמן ההקלדה.'; return; }
+    msg.textContent = 'מושך נתוני נכס, מס, שווי ושכירות…';
+    const cacheKey = 'rdc:' + id;
+    let data = store.get(cacheKey);
     if (!data) {
-      if (rcUsed() + RC_PER_LOOKUP > RC_LIMIT) {
-        msg.textContent = `הגעתם למכסה החודשית: ${rcUsed()} מתוך ${RC_LIMIT} קריאות ל-RentCast נוצלו. המילוי האוטומטי ייפתח מחדש ב-${rcPeriodStart(new Date(Date.now() + 32 * 864e5)).toLocaleDateString('he-IL')}, עם תחילת תקופת החיוב הבאה. בינתיים אפשר להזין את המספרים ידנית, וכתובות שכבר נבדקו עדיין נטענות.`;
-        return;
-      }
-      const [prop, value, rent, listing] = await Promise.all([
-        rc('properties', { address }, key), rc('avm/value', { address, compCount: 5 }, key),
-        rc('avm/rent/long-term', { address, compCount: 5 }, key), rc('listings/sale', { address, status: 'Active' }, key),
-      ]);
-      data = { prop: Array.isArray(prop) ? prop[0] : prop, value, rent, listing: Array.isArray(listing) ? listing[0] : listing };
-      store.set(cacheKey, data); // ponytail: cached forever per address, saves the 50/month free calls
+      data = await (await fetch(`${RELAY}?id=${id}`)).json();
+      if (!data.ok) { msg.textContent = data.error === 'cap' ? 'הגעתם לתקרת השליפות היומית. נסו מחר או מלאו ידנית.' : 'לא נמצאו נתונים לנכס הזה. הזינו את המספרים ידנית.'; return; }
+      store.set(cacheKey, data); // ponytail: cached forever per property in this browser; clear site data to refresh
     }
-  } catch (err) {
-    msg.textContent = err.message === 'key' ? 'RentCast דחו את המפתח. עדכנו אותו בהגדרות הנתונים.' : err.message === 'limit' ? 'נגמרה המכסה החודשית של RentCast.' : 'אין חיבור ל-RentCast. בדקו את החיבור ונסו שוב.';
-    return;
-  }
+    applyRealtor(data, address);
+  } catch { msg.textContent = 'אין חיבור לשירות הנתונים. נסו שוב בעוד רגע.'; }
+}
+function applyRealtor({ home: h, rents }, address) {
   const filled = [], set = (k, val) => { if (val > 0) { S.v[k] = Math.round(val); filled.push(k); } };
-  const p = data.prop || {};
-  if (data.listing?.price) { set('price', data.listing.price); set('asking', data.listing.price); }
-  set('arv', data.value?.price);
-  set('rent', data.rent?.rent);
-  const taxYears = Object.values(p.propertyTaxes || {}).sort((a, b) => b.year - a.year);
-  set('taxes', taxYears[0]?.total);
-  set('hoa', p.hoa?.fee);
+  const d = h.description || {}, ad = h.location?.address || {};
+  const est = (h.estimates?.current_values || []).map(e => e.estimate).filter(x => x > 0);
+  const forSale = h.status === 'for_sale' && h.list_price > 0;
+  if (forSale) { set('price', h.list_price); set('asking', h.list_price); }
+  set('arv', C.median(est));
+  const r = C.rentFromComps(rents || [], d.beds);
+  set('rent', r?.rent);
+  const tax = (h.tax_history || []).filter(t => t.tax > 0).sort((p, q) => q.year - p.year)[0];
+  set('taxes', tax?.tax);
+  set('hoa', h.hoa?.fee);
   S.auto = filled;
-  S.prop = { ...data, address };
-  S.address = p.formattedAddress || address;
-  msg.textContent = filled.length ? `מולאו ${filled.length} שדות. השדות המסומנים הגיעו מהנתונים: בדקו אותם ועדכנו כרצונכם.` : 'לא נמצאו נתונים לכתובת. הזינו את המספרים ידנית.';
+  S.prop = { prop: { bedrooms: d.beds, bathrooms: d.baths, squareFootage: d.sqft, yearBuilt: d.year_built, propertyType: d.type, lastSalePrice: h.last_sold_price },
+    value: est.length ? { priceRangeLow: Math.min(...est), priceRangeHigh: Math.max(...est), n: est.length } : null,
+    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year };
+  S.address = ad.line ? `${ad.line}, ${ad.city}, ${ad.state_code} ${ad.postal_code}` : address;
+  $('#addr').value = S.address;
+  $('#fillmsg').textContent = filled.length ? `מולאו ${filled.length} שדות. השדות המסומנים הגיעו מהנתונים: בדקו אותם ועדכנו כרצונכם.` : 'לא נמצאו נתונים לנכס. הזינו את המספרים ידנית.';
   syncInputs(); renderProp(); update();
 }
 
@@ -555,10 +537,9 @@ function renderProp() {
   const { prop: p = {}, value: val, rent, listing } = S.prop;
   const q = encodeURIComponent(S.address);
   const fact = (l, v) => v ? `<div><span>${l}</span><b>${esc(v)}</b></div>` : '';
-  const comps = (val?.comparables || []).slice(0, 5);
   host.hidden = false;
   host.innerHTML = `<div class="ph"><div><h3>${esc(S.address)}</h3>
-      <div class="facts">${fact('חדרי שינה', p.bedrooms)}${fact('חדרי רחצה', p.bathrooms)}${fact('רגל רבוע', p.squareFootage?.toLocaleString('en-US'))}${fact('שנת בנייה', p.yearBuilt)}${fact('סוג', PTYPE[p.propertyType] || p.propertyType)}
+      <div class="facts">${fact('חדרי שינה', p.bedrooms)}${fact('חדרי רחצה', p.bathrooms)}${fact('רגל רבוע', p.squareFootage?.toLocaleString('en-US'))}${fact('שנת בנייה', p.yearBuilt)}${fact('סוג', PTYPE[p.propertyType] || String(p.propertyType || '').replace(/_/g, ' '))}
       ${fact('מכירה אחרונה', p.lastSalePrice ? usd(p.lastSalePrice) + (p.lastSaleDate ? ' · ' + p.lastSaleDate.slice(0, 10) : '') : '')}
       ${fact('מוצע למכירה', listing?.price ? usd(listing.price) + (listing.daysOnMarket != null ? ` · ${listing.daysOnMarket} ימים` : '') : '')}
       ${fact('טווח שווי', val?.priceRangeLow ? usd(val.priceRangeLow) + ' – ' + usd(val.priceRangeHigh) : '')}
@@ -567,9 +548,7 @@ function renderProp() {
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+realtor.com">Realtor ↗</a>
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+redfin">Redfin ↗</a>
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${q}">מפה ↗</a></div></div>
-    ${comps.length ? `<details><summary>עסקאות להשוואה (${comps.length})</summary><div class="scroll"><table class="t num"><tr><th>כתובת</th><th>מחיר</th><th>רגל רבוע</th><th>חדרים</th><th>מיילים</th></tr>
-      ${comps.map(c => `<tr><td class="l">${esc(c.formattedAddress)}</td><td>${usd(c.price)}</td><td>${esc(c.squareFootage ?? '—')}</td><td>${esc(c.bedrooms ?? '—')}</td><td>${c.distance != null ? num(c.distance, 1) : '—'}</td></tr>`).join('')}</table></div></details>` : ''}
-    <p class="note">נתונים: רשומות ציבוריות והערכות אוטומטיות של RentCast. הערכת השווי היא למצב הנוכחי: עדכנו אותה לפי השיפוץ.</p>`;
+    <p class="note">נתונים: realtor.com. השווי הוא חציון ${val?.n || ''} הערכות אוטומטיות למצב הנוכחי (עדכנו לפי השיפוץ). השכירות היא חציון ${rent?.n || ''} דירות להשכרה באותו מיקוד. מס הנכס הוא של ${S.prop.taxYear || 'השנה האחרונה'} אצל הבעלים הנוכחי: באלבמה בית להשכרה נישום ב-20% במקום 10% לבית מגורים של בעליו, כך שהמס שלכם יכול לצאת כפול.</p>`;
 }
 
 // ---------- boot ----------
@@ -583,21 +562,7 @@ buildInputs();
 $('.tabs').innerHTML = Object.entries(TYPES).map(([t, l]) => `<button role="tab" data-t="${t}">${l}</button>`).join('');
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.type = b.dataset.t; syncInputs(); update(); } });
 $('#addr').value = S.address;
-// Bookmarklet: runs on the Zillow page the owner is viewing (no scraping from here), finds the property object
-// in the page's embedded JSON and opens this calculator with a #s= deal link.
-// ponytail: depends on Zillow's page JSON (__NEXT_DATA__ with zpid/address/price); if Zillow changes it, update the key names below.
-const ZILLOW_BM = `(()=>{let d,P=null;const seen=new Set();try{d=JSON.parse(document.getElementById('__NEXT_DATA__').textContent)}catch(e){}
-const walk=o=>{if(!o||typeof o!='object'||P||seen.has(o))return;seen.add(o);
-if(o.zpid&&o.address&&typeof o.address=='object'&&('price' in o||'zestimate' in o)){P=o;return}
-for(const k in o){let v=o[k];if(typeof v=='string'&&v.length>200&&v[0]=='{'&&v.includes('zpid')){try{v=JSON.parse(v)}catch(e){}}walk(v)}};
-walk(d);if(!P){alert('לא נמצאו נתוני נכס. פתחו את דף הנכס עצמו בזילו.');return}
-const n=x=>Number(x)>0?Number(x):undefined,a=P.address,th=(P.taxHistory||[]).find(t=>t&&t.taxPaid);
-const v={price:n(P.price),arv:n(P.zestimate)||n(P.price),rent:n(P.rentZestimate),taxes:n(P.taxAnnualAmount)||n(th&&th.taxPaid),hoa:n(P.monthlyHoaFee),insurance:n(P.annualHomeownersInsurance)};
-Object.keys(v).forEach(k=>v[k]===undefined&&delete v[k]);
-const s={type:'rental',address:[a.streetAddress,a.city,(a.state||'')+' '+(a.zipcode||'')].filter(Boolean).join(', '),v,prop:{prop:{bedrooms:P.bedrooms,bathrooms:P.bathrooms,squareFootage:P.livingArea,yearBuilt:P.yearBuilt,propertyType:P.homeType}}};
-open('${location.origin}${location.pathname}#s='+btoa(unescape(encodeURIComponent(JSON.stringify(s)))))})()`;
-$('#zbm').href = 'javascript:' + encodeURIComponent(ZILLOW_BM.replace(/\n/g, ''));
-// ponytail: owner gate is a remembered ?me flag, not auth. Fine because the RentCast key lives only in the owner's browser.
+// ponytail: owner gate is a remembered ?me flag, not auth; the relay's daily cap is what actually limits use.
 if (new URLSearchParams(location.search).has('me')) store.set('owner', true);
 if (!store.get('owner')) {
   $('#fill').style.display = $('.fillrow').style.display = 'none';
@@ -615,8 +580,18 @@ const fromZillow = s => {
 };
 $('#fill').addEventListener('submit', e => { e.preventDefault(); const a = fromZillow($('#addr').value.trim()); $('#addr').value = a; if (a) { S.address = a; autofill(a); } });
 $('#addr').addEventListener('change', e => { S.address = e.target.value.trim(); update(); });
-$('#keybtn').addEventListener('click', () => { $('#keyin').value = store.get('rcKey') || ''; $('#rcday').value = store.get('rcCycleDay') || 1; $('#rcused').value = rcUsed(); $('#keydlg').showModal(); });
-$('#keyform').addEventListener('submit', e => { if (e.submitter?.value !== 'ok') return; store.set('rcKey', $('#keyin').value.trim()); store.set('rcCycleDay', Math.round(parse($('#rcday').value)) || 1); store.set(rcMonth(), Math.max(0, Math.round(parse($('#rcused').value)))); showRcLeft(); const a = $('#addr').value.trim(); if (a && $('#keyin').value.trim()) autofill(a); });
+let sugT;
+$('#addr').addEventListener('input', e => {
+  const v = e.target.value.trim();
+  if (suggested.has(v)) { autofill(v); return; } // picked from the list
+  clearTimeout(sugT);
+  if (v.length < 4 || /zillow\.com/i.test(v)) return;
+  sugT = setTimeout(async () => {
+    const rows = await suggest(v).catch(() => []);
+    rows.forEach(r => suggested.set(r.label, r.id));
+    $('#addrs').innerHTML = rows.map(r => `<option value="${esc(r.label)}">`).join('');
+  }, 250);
+});
 $('#share').addEventListener('click', async () => {
   const url = location.origin + location.pathname + '#d=' + await pack(dealPayload());
   window.open(url, '_blank', 'noopener');
@@ -627,4 +602,3 @@ $('#reset').addEventListener('click', () => { S = { type: S.type, address: '', v
 $('#savedbtn').addEventListener('click', () => { renderSaved(); $('#savename').placeholder = S.address || 'שם העסקה'; $('#savedlg').showModal(); });
 $('#savebtn').addEventListener('click', saveDeal);
 syncInputs(); renderProp(); update();
-showRcLeft();

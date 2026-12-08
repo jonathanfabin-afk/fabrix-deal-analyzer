@@ -28,4 +28,47 @@ function doPost(e) {
   return out({ ok: true });
 }
 
+// Property lookup relay for the calculator: realtor.com's GraphQL answers no browser CORS, so the page asks here.
+// GET ?id=<realtor property id from the address suggest>. One property per call: its details, then the rentals in its zip.
+const RDC = 'https://www.realtor.com/frontdoor/graphql';
+const RDC_HEADERS = { 'rdc-client-name': 'RDC_WEB_DETAILS_PAGE', 'rdc-client-version': '3.0.2561' };
+const DAILY_CAP = 30; // ponytail: protects the relay from strangers; raise it if you analyze more per day
+
+// Run once from the editor (pick "authorize" and press Run) so Google asks for the external-request permission.
+function authorize() { UrlFetchApp.fetch('https://www.realtor.com/', { muteHttpExceptions: true }); }
+
+function rdc(body) {
+  const r = UrlFetchApp.fetch(RDC, { method: 'post', contentType: 'application/json', headers: RDC_HEADERS, payload: JSON.stringify(body), muteHttpExceptions: true });
+  return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()).data : null;
+}
+
+function doGet(e) {
+  const id = String((e && e.parameter && e.parameter.id) || '');
+  if (!/^\d{5,15}$/.test(id)) return out({ ok: false, error: 'bad_id' });
+  const cache = CacheService.getScriptCache(), hit = cache.get('p' + id);
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+
+  const props = PropertiesService.getScriptProperties(), day = 'n' + new Date().toISOString().slice(0, 10);
+  const used = Number(props.getProperty(day) || 0);
+  if (used >= DAILY_CAP) return out({ ok: false, error: 'cap' });
+  props.setProperty(day, String(used + 1));
+
+  const d = rdc({ operationName: 'HomeDetail', variables: { property_id: id },
+    query: 'query HomeDetail($property_id: ID!){home(property_id:$property_id){property_id status list_price last_sold_price ' +
+      'description{beds baths sqft year_built type} location{address{line city state_code postal_code}} ' +
+      'tax_history{year tax} hoa{fee} estimates{current_values{estimate source{name}}}}}' });
+  const home = d && d.home;
+  if (!home) return out({ ok: false, error: 'not_found' });
+
+  const zip = home.location && home.location.address && home.location.address.postal_code;
+  const s = zip && rdc({ operationName: 'ConsumerSearchQuery', variables: { limit: 50, offset: 0, client_data: { device_data: { device_type: 'web' } },
+    query: { primary: true, status: ['for_rent'], search_location: { location: zip } } },
+    query: 'query ConsumerSearchQuery($query: HomeSearchCriteria!, $limit: Int, $offset: Int, $client_data: JSON){home_search(query:$query, limit:$limit, offset:$offset, client_data:$client_data){results{list_price description{beds}}}}' });
+  const rents = ((s && s.home_search && s.home_search.results) || []).filter(r => r.list_price).map(r => [r.description && r.description.beds, r.list_price]);
+
+  const json = JSON.stringify({ ok: true, home, rents });
+  cache.put('p' + id, json, 21600);
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+}
+
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
