@@ -1,4 +1,4 @@
-import * as C from './calc.js?v=11';
+import * as C from './calc.js?v=12';
 
 // ---------- field schema ----------
 // [id, label, default, kind ($ % n yr mo sel chk), hint?]
@@ -545,10 +545,10 @@ async function callFabrix(urls, listing) {
 async function estimateRehab(id, photos, listing = '') {
   const msg = $('#fillmsg'), base = msg.textContent;
   if (!photos.length) { msg.textContent = base + ' אין תמונות במודעה: אפשר להעלות תמונות משלכם.'; return; }
-  let est = store.get('fbx3:' + id); // fbx3: + listing text; older cached estimates are ignored
+  let est = store.get('fbx4:' + id); // fbx4: photos picked by room; older cached estimates are ignored
   if (!est) {
     msg.textContent = base + ' Fabrix מעריך שיפוץ מהתמונות (עד דקה)…';
-    try { est = await callFabrix(photos.map(p => bigPhoto(p.href)), listing); store.set('fbx3:' + id, est); }
+    try { est = await callFabrix(C.pickPhotos(photos).map(p => bigPhoto(p.href)), listing); store.set('fbx4:' + id, est); }
     catch (e) { msg.textContent = base + (FABRIX_ERR[e.message] || ' אין חיבור ל-Fabrix, הזינו שיפוץ ידנית.'); return; }
   }
   if (S.prop?.id !== id) return; // another address was picked meanwhile
@@ -618,7 +618,7 @@ function applyRealtor({ home: h, rents }, address) {
   S.auto = filled;
   S.prop = { prop: { bedrooms: d.beds, bathrooms: d.baths, squareFootage: d.sqft, yearBuilt: d.year_built, propertyType: d.type, lastSalePrice: h.last_sold_price },
     value: est.length ? { priceRangeLow: Math.min(...est), priceRangeHigh: Math.max(...est), n: est.length } : null,
-    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year, id: h.property_id, lease, photoHrefs: (h.photos || []).map(p => p.href), listing: listingText(h), desc: h.description?.text || '' };
+    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year, id: h.property_id, lease, photoHrefs: C.pickPhotos(h.photos || []).map(p => p.href), listing: listingText(h), desc: h.description?.text || '' };
   S.address = ad.line ? `${ad.line}, ${ad.city}, ${ad.state_code} ${ad.postal_code}` : address;
   $('#addr').value = S.address;
   $('#fillmsg').textContent = !filled.length ? 'לא נמצאו נתונים לנכס. הזינו את המספרים ידנית.'

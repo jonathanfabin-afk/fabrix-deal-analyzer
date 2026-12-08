@@ -213,3 +213,19 @@ export function leaseRent(text) {
   const n = m ? +m[1].replace(',', '') : 0;
   return n >= 300 && n <= 10000 ? n : null;
 }
+
+// Fabrix reads at most 20 photos. Listings lead with exteriors, so pick by realtor's room tag: kitchen and baths first,
+// then the other rooms, round-robin so every room gets seen, untagged after that, and at most 3 exteriors.
+const ROOM_ORDER = ['kitchen', 'bathroom', 'bedroom', 'living_room', 'dining_room', 'basement', 'laundry_room', 'garage', 'unknown', 'exterior'];
+export function pickPhotos(photos, n = 20) {
+  const label = p => (p.tags || []).reduce((b, t) => (t.probability > (b?.probability ?? -1) ? t : b), null)?.label || 'unknown';
+  const groups = new Map();
+  for (const p of photos) { const l = label(p); groups.set(l, [...(groups.get(l) || []), p]); }
+  if (groups.has('exterior')) groups.set('exterior', groups.get('exterior').slice(0, 3));
+  const order = [...ROOM_ORDER.filter(l => groups.has(l) && l !== 'unknown' && l !== 'exterior'),
+    ...[...groups.keys()].filter(l => !ROOM_ORDER.includes(l)), 'unknown', 'exterior'].filter(l => groups.has(l));
+  const out = [];
+  for (let i = 0; out.length < n && order.some(l => groups.get(l)[i]); i++)
+    for (const l of order) if (groups.get(l)[i] && out.length < n) out.push(groups.get(l)[i]);
+  return out;
+}

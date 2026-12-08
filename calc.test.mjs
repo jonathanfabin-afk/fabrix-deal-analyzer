@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { leaseRent, median, rentFromComps, pmt, balance, amortization, irr, rental, brrrr, flip, resale, maxOffer, partners, stress } from './calc.js';
+import { pickPhotos, leaseRent, median, rentFromComps, pmt, balance, amortization, irr, rental, brrrr, flip, resale, maxOffer, partners, stress } from './calc.js';
 
 const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
 
@@ -85,3 +85,7 @@ if (rentFromComps([], 2) !== null || median([3, 1, 2, 10]) !== 2.5) throw new Er
 if (leaseRent('Excellent Turn-Key! Renting for $1,200.00 per month.') !== 1200) throw new Error('lease 1');
 if (leaseRent('Currently leased at $950/mo') !== 950) throw new Error('lease 2');
 if (leaseRent('Rent-ready home listed at $129,900') !== null || leaseRent('Great house') !== null) throw new Error('lease 3');
+// Photo pick: 25 exteriors up front must not crowd out the 3 interior shots
+const ph = (l, i) => ({ href: l + i, tags: [{ label: l, probability: 0.9 }] });
+const pick = pickPhotos([...Array(25)].map((_, i) => ph('exterior', i)).concat([ph('kitchen', 0), ph('bathroom', 0), ph('bedroom', 0)]));
+if (pick.length !== 6 || pick[0].href !== 'kitchen0' || pick.filter(p => p.href.startsWith('exterior')).length !== 3) throw new Error('pickPhotos');
