@@ -533,22 +533,28 @@ const DETAIL_CATS = /heating|cooling|building|construction|exterior|roof|utilit|
 const listingText = h => [h?.description?.text, ...(h?.details || []).filter(d => DETAIL_CATS.test(d.category)).map(d => `${d.category}: ${(d.text || []).join('; ')}`)]
   .filter(Boolean).join('\n').slice(0, 2500);
 const LISTING_NOTE = ".\n\nLISTING TEXT (the seller's own words and MLS fields, may be optimistic): use it to resolve known_unknowns (roof, HVAC, water heater, plumbing, electrical) and do NOT price an item the listing says was recently replaced or updated; if it says photos are old or a tenant is in place, weigh the photos accordingly.\n";
+const FABRIX_ERR = { cap: ' Fabrix: נוצלו 3 הערכות התמונות של היום, הזינו שיפוץ ידנית.', fail: ' Fabrix לא הצליח להעריך מהתמונות, הזינו שיפוץ ידנית.' };
+async function callFabrix(urls, listing) {
+  const res = await fetch(FABRIX, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ photo_urls: urls, user_intent: { goal: 'rental', skip_categories: [TURNKEY + (listing ? LISTING_NOTE + listing : '')] } }) });
+  const est = await res.json().catch(() => ({}));
+  if (!res.ok || !(est.range_p50 >= 0)) throw new Error(res.status === 429 ? 'cap' : 'fail');
+  est.he = await toHebrew([...(est.scope || []).map(l => l.description), ...(est.known_unknowns || [])]);
+  return est;
+}
 async function estimateRehab(id, photos, listing = '') {
   const msg = $('#fillmsg'), base = msg.textContent;
-  if (!photos.length) { msg.textContent = base + ' אין תמונות למודעה, אז תקציב השיפוץ נשאר ידני.'; return; }
+  if (!photos.length) { msg.textContent = base + ' אין תמונות במודעה: אפשר להעלות תמונות משלכם.'; return; }
   let est = store.get('fbx3:' + id); // fbx3: + listing text; older cached estimates are ignored
   if (!est) {
     msg.textContent = base + ' Fabrix מעריך שיפוץ מהתמונות (עד דקה)…';
-    try {
-      const res = await fetch(FABRIX, { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ photo_urls: photos.map(p => bigPhoto(p.href)), user_intent: { goal: 'rental', skip_categories: [TURNKEY + (listing ? LISTING_NOTE + listing : '')] } }) });
-      est = await res.json();
-      if (!res.ok || !(est.range_p50 >= 0)) { msg.textContent = base + (res.status === 429 ? ' Fabrix: נוצלו 3 הערכות התמונות של היום, הזינו שיפוץ ידנית.' : ' Fabrix לא הצליח להעריך מהתמונות, הזינו שיפוץ ידנית.'); return; }
-      store.set('fbx3:' + id, est);
-    } catch { msg.textContent = base + ' אין חיבור ל-Fabrix, הזינו שיפוץ ידנית.'; return; }
+    try { est = await callFabrix(photos.map(p => bigPhoto(p.href)), listing); store.set('fbx3:' + id, est); }
+    catch (e) { msg.textContent = base + (FABRIX_ERR[e.message] || ' אין חיבור ל-Fabrix, הזינו שיפוץ ידנית.'); return; }
   }
-  if (!est.he) { est.he = await toHebrew([...(est.scope || []).map(l => l.description), ...(est.known_unknowns || [])]); store.set('fbx3:' + id, est); }
   if (S.prop?.id !== id) return; // another address was picked meanwhile
+  await applyEst(est, est.photo_urls || [], base);
+}
+async function applyEst(est, shown, base) {
   const he = est.he || [], n = (est.scope || []).length;
   const lines = (est.scope || []).map((l, i) => ({ ...l, description: he[i] || l.description }));
   // Budget = only what Fabrix marks "high" (clearly visible damage or need). "med"/"low" are listed, not counted.
@@ -556,12 +562,40 @@ async function estimateRehab(id, photos, listing = '') {
   const sum = (ls, k) => ls.reduce((t, l) => t + (l.qty || 0) * (l[k] || 0), 0);
   S.v.rehab = Math.round(sum(firm, 'unit_cost_p50'));
   S.auto = [...new Set([...S.auto, 'rehab'])];
-  S.prop.rehab = { p50: sum(firm, 'unit_cost_p50'), p90: sum(firm, 'unit_cost_p90'), photos: est.photo_urls || [], scope: firm, maybe,
+  S.prop.rehab = { p50: sum(firm, 'unit_cost_p50'), p90: sum(firm, 'unit_cost_p90'), photos: shown, scope: firm, maybe,
     unknowns: (est.known_unknowns || []).map((u, i) => he[n + i] || u) };
   const desc = S.prop.desc || '';
   if (desc && !S.prop.descHe) S.prop.descHe = (await toHebrew([desc]))[0] || desc;
-  msg.textContent = base.replace('תקציב השיפוץ הוא 0', firm.length ? 'תקציב השיפוץ הוא מה ש-Fabrix ראה בתמונות כנזק או צורך ברור' : 'Fabrix לא ראה בתמונות שום דבר שחייב תיקון, אז תקציב השיפוץ הוא 0');
+  const what = firm.length ? 'תקציב השיפוץ הוא מה ש-Fabrix ראה בתמונות כנזק או צורך ברור' : 'Fabrix לא ראה בתמונות שום דבר שחייב תיקון, אז תקציב השיפוץ הוא 0';
+  $('#fillmsg').textContent = base.includes('תקציב השיפוץ הוא 0') ? base.replace('תקציב השיפוץ הוא 0', what) : `${base} ${what}.`;
   syncInputs(); renderProp(); update();
+}
+// The user's own photos: shrunk in the browser to JPEG data URLs (Fabrix accepts them), sent with the listing's photos
+// and text when an address was picked. Shown from blob: URLs so nothing heavy is saved with the deal.
+const shrink = file => new Promise((ok, fail) => {
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1024 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    ok(c.toDataURL('image/jpeg', 0.7));
+  };
+  img.onerror = fail;
+  img.src = URL.createObjectURL(file);
+});
+async function rehabFromUploads(files) {
+  const msg = $('#fillmsg');
+  const imgs = [...files].filter(f => f.type.startsWith('image/')).slice(0, 12); // ponytail: 12 keeps the request ~2MB
+  if (!imgs.length) return;
+  msg.textContent = 'מכין את התמונות…';
+  try {
+    const data = await Promise.all(imgs.map(shrink));
+    const listed = (S.prop?.photoHrefs || []).map(bigPhoto).slice(0, 20 - data.length);
+    msg.textContent = `Fabrix מעריך שיפוץ מ-${data.length} התמונות שלכם${listed.length ? ` ועוד ${listed.length} מהמודעה` : ''} (עד דקה)…`;
+    const est = await callFabrix([...data, ...listed], S.prop?.listing || '');
+    S.prop ||= { prop: {}, id: null };
+    await applyEst(est, [...imgs.map(f => URL.createObjectURL(f)), ...listed], 'הערכת שיפוץ מהתמונות שהעליתם:');
+  } catch (e) { msg.textContent = (FABRIX_ERR[e.message] || ' לא הצלחתי לקרוא את התמונות (קובץ HEIC? צלמו או המירו ל-JPG).').trim(); }
 }
 function applyRealtor({ home: h, rents }, address) {
   const filled = [], set = (k, val) => { if (val > 0) { S.v[k] = Math.round(val); filled.push(k); } };
@@ -584,7 +618,7 @@ function applyRealtor({ home: h, rents }, address) {
   S.auto = filled;
   S.prop = { prop: { bedrooms: d.beds, bathrooms: d.baths, squareFootage: d.sqft, yearBuilt: d.year_built, propertyType: d.type, lastSalePrice: h.last_sold_price },
     value: est.length ? { priceRangeLow: Math.min(...est), priceRangeHigh: Math.max(...est), n: est.length } : null,
-    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year, id: h.property_id, lease, desc: h.description?.text || '' };
+    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year, id: h.property_id, lease, photoHrefs: (h.photos || []).map(p => p.href), listing: listingText(h), desc: h.description?.text || '' };
   S.address = ad.line ? `${ad.line}, ${ad.city}, ${ad.state_code} ${ad.postal_code}` : address;
   $('#addr').value = S.address;
   $('#fillmsg').textContent = !filled.length ? 'לא נמצאו נתונים לנכס. הזינו את המספרים ידנית.'
@@ -614,9 +648,9 @@ function renderProp() {
       <div class="scroll"><table class="t num"><tr><th>פריט</th><th>תמונות</th><th>כמות</th><th>עלות</th></tr>
       ${S.prop.rehab.scope.map(l => `<tr><td class="l">${esc(l.description)}</td><td>${[...new Set((l.evidence || []).map(e => e.photo_index + 1))].join(', ') || '—'}</td><td>${ISO(esc(l.qty))} ${esc(UNIT[String(l.unit).toLowerCase()] || l.unit)}</td><td>${usd(l.qty * l.unit_cost_p50)}</td></tr>`).join('')}</table></div>
       ${S.prop.rehab.maybe?.length ? `<p class="note"><b>אפשרי, לא נכלל בתקציב</b> (Fabrix לא בטוח שצריך):</p><div class="scroll"><table class="t num">${S.prop.rehab.maybe.map(l => `<tr><td class="l">${esc(l.description)}</td><td>${[...new Set((l.evidence || []).map(e => e.photo_index + 1))].join(', ') || '—'}</td><td>${ISO(esc(l.qty))} ${esc(UNIT[String(l.unit).toLowerCase()] || l.unit)}</td><td>${usd(l.qty * l.unit_cost_p50)}</td></tr>`).join('')}</table></div>` : ''}
-      ${S.prop.rehab.photos.length ? `<div class="rphotos">${S.prop.rehab.photos.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt="תמונה ${i + 1}"><span>${i + 1}</span></a>`).join('')}</div>` : ''}
+      ${S.prop.rehab.photos.length ? `<div class="rphotos">${S.prop.rehab.photos.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt="תמונה ${i + 1}" onerror="this.parentNode.remove()"><span>${i + 1}</span></a>`).join('')}</div>` : ''}
       ${S.prop.rehab.unknowns.length ? `<p class="note">לא ניתן לראות בתמונות: ${esc(S.prop.rehab.unknowns.join(' · '))}</p>` : ''}</details>` : ''}
-    <p class="note">נתונים: realtor.com. השווי הוא חציון ${val?.n || ''} הערכות אוטומטיות למצב הנוכחי (עדכנו לפי השיפוץ). ${S.prop.lease ? `השכירות היא ${usd(S.prop.lease)}, מה שהמודעה אומרת שהבית מושכר בו היום (חציון האזור בטווח שלמעלה).` : `השכירות היא חציון ${rent?.n || ''} דירות להשכרה באותו מיקוד.`} הביטוח הוא הערכת realtor לבית מגורים: ביטוח משכיר יוצא בדרך כלל קצת יותר. מס הנכס הוא של ${S.prop.taxYear || 'השנה האחרונה'} אצל הבעלים הנוכחי: באלבמה בית להשכרה נישום ב-20% במקום 10% לבית מגורים של בעליו, כך שהמס שלכם יכול לצאת כפול.</p>`;
+    ${S.prop.id ? `<p class="note">נתונים: realtor.com. השווי הוא חציון ${val?.n || ''} הערכות אוטומטיות למצב הנוכחי (עדכנו לפי השיפוץ). ${S.prop.lease ? `השכירות היא ${usd(S.prop.lease)}, מה שהמודעה אומרת שהבית מושכר בו היום (חציון האזור בטווח שלמעלה).` : `השכירות היא חציון ${rent?.n || ''} דירות להשכרה באותו מיקוד.`} הביטוח הוא הערכת realtor לבית מגורים: ביטוח משכיר יוצא בדרך כלל קצת יותר. מס הנכס הוא של ${S.prop.taxYear || 'השנה האחרונה'} אצל הבעלים הנוכחי: באלבמה בית להשכרה נישום ב-20% במקום 10% לבית מגורים של בעליו, כך שהמס שלכם יכול לצאת כפול.</p>` : ''}`;
 }
 
 // ---------- boot ----------
@@ -660,6 +694,7 @@ $('#addr').addEventListener('input', e => {
     $('#addrs').innerHTML = rows.map(r => `<option value="${esc(r.label)}">`).join('');
   }, 250);
 });
+$('#upl input').addEventListener('change', e => { rehabFromUploads(e.target.files); e.target.value = ''; });
 $('#share').addEventListener('click', async () => {
   const url = location.origin + location.pathname + '#d=' + await pack(dealPayload());
   window.open(url, '_blank', 'noopener');

@@ -148,7 +148,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:
       <input id="addr" type="text" placeholder="כתובת או קישור מזילו" aria-label="כתובת הנכס" autocomplete="off" list="addrs" dir="ltr"><datalist id="addrs"></datalist>
       <button class="pill a" type="submit">מילוי אוטומטי ←</button>
     </form>
-    <div class="fillrow"><span id="fillmsg" role="status" aria-live="polite"></span></div>
+    <div class="fillrow"><span id="fillmsg" role="status" aria-live="polite"></span><label class="pill g sm" id="upl">העלאת תמונות לשיפוץ<input type="file" accept="image/*" multiple hidden></label></div>
     <div class="tabs" role="tablist" aria-label="סוג העסקה"></div>
   </div>
 </header>
@@ -173,6 +173,6 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:
 </dialog>
 
 
-<script type="module" src="app.js?v=29"></script>
+<script type="module" src="app.js?v=30"></script>
 </body>
 </html>
