@@ -589,7 +589,17 @@ if (!store.get('owner')) {
   $('#fill').style.display = $('.fillrow').style.display = 'none';
   $('.lead').textContent = 'הזינו את מספרי העסקה וראו תזרים, תשואה ואת המחיר הגבוה ביותר שעוד עובד. קיבלתם ממני ניתוח מוכן? הוא נפתח כאן עם כל המספרים.';
 }
-$('#fill').addEventListener('submit', e => { e.preventDefault(); const a = $('#addr').value.trim(); if (a) { S.address = a; autofill(a); } });
+// A Zillow link carries the address in its slug: /homedetails/123-Main-St-Birmingham-AL-35209/123_zpid/
+const fromZillow = s => {
+  const m = s.match(/zillow\.com\/homedetails\/([^/?#]+)/i);
+  if (!m) return s;
+  const p = decodeURIComponent(m[1]).split('-'), zip = p.pop(), st = p.pop();
+  if (!/^\d{5}$/.test(zip) || !/^[A-Z]{2}$/i.test(st)) return s;
+  // ponytail: street/city split on the last street-type word; a street without one (e.g. "Broadway") keeps no comma
+  const cut = p.findLastIndex(w => /^(st|rd|ave|dr|ln|ct|cir|way|blvd|pl|pkwy|trl|ter|hwy|loop|run|pt|sq|xing)$/i.test(w)) + 1;
+  return cut > 0 ? `${p.slice(0, cut).join(' ')}, ${p.slice(cut).join(' ')}, ${st.toUpperCase()} ${zip}` : `${p.join(' ')}, ${st.toUpperCase()} ${zip}`;
+};
+$('#fill').addEventListener('submit', e => { e.preventDefault(); const a = fromZillow($('#addr').value.trim()); $('#addr').value = a; if (a) { S.address = a; autofill(a); } });
 $('#addr').addEventListener('change', e => { S.address = e.target.value.trim(); update(); });
 $('#keybtn').addEventListener('click', () => { $('#keyin').value = store.get('rcKey') || ''; $('#rcday').value = store.get('rcCycleDay') || 1; $('#rcused').value = rcUsed(); $('#keydlg').showModal(); });
 $('#keyform').addEventListener('submit', e => { if (e.submitter?.value !== 'ok') return; store.set('rcKey', $('#keyin').value.trim()); store.set('rcCycleDay', Math.round(parse($('#rcday').value)) || 1); store.set(rcMonth(), Math.max(0, Math.round(parse($('#rcused').value)))); showRcLeft(); const a = $('#addr').value.trim(); if (a && $('#keyin').value.trim()) autofill(a); });
