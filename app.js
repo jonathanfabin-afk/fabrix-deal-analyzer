@@ -1,4 +1,4 @@
-import * as C from './calc.js?v=12';
+import * as C from './calc.js?v=13';
 
 // ---------- field schema ----------
 // [id, label, default, kind ($ % n yr mo sel chk), hint?]
@@ -502,7 +502,7 @@ async function autofill(input) {
     if (!id) { const [hit] = await suggest(input, 1); if (hit) ({ id, label: address } = hit); }
     if (!id) { msg.textContent = 'הכתובת לא נמצאה. נסו לבחור אותה מהרשימה שנפתחת בזמן ההקלדה.'; return; }
     msg.textContent = 'מושך נתוני נכס, מס, שווי ושכירות…';
-    const cacheKey = 'rdc:' + id;
+    const cacheKey = 'rdc2:' + id; // rdc2: all photos with room tags; older cached lookups are refetched
     let data = store.get(cacheKey);
     if (!data) {
       data = await (await fetch(`${RELAY}?id=${id}`)).json();
@@ -545,10 +545,10 @@ async function callFabrix(urls, listing) {
 async function estimateRehab(id, photos, listing = '') {
   const msg = $('#fillmsg'), base = msg.textContent;
   if (!photos.length) { msg.textContent = base + ' אין תמונות במודעה: אפשר להעלות תמונות משלכם.'; return; }
-  let est = store.get('fbx4:' + id); // fbx4: photos picked by room; older cached estimates are ignored
+  let est = store.get('fbx5:' + id); // fbx5: photos picked by room from a fresh lookup; older cached estimates are ignored
   if (!est) {
     msg.textContent = base + ' Fabrix מעריך שיפוץ מהתמונות (עד דקה)…';
-    try { est = await callFabrix(C.pickPhotos(photos).map(p => bigPhoto(p.href)), listing); store.set('fbx4:' + id, est); }
+    try { est = await callFabrix(C.pickPhotos(photos).map(p => bigPhoto(p.href)), listing); store.set('fbx5:' + id, est); }
     catch (e) { msg.textContent = base + (FABRIX_ERR[e.message] || ' אין חיבור ל-Fabrix, הזינו שיפוץ ידנית.'); return; }
   }
   if (S.prop?.id !== id) return; // another address was picked meanwhile

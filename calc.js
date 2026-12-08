@@ -222,6 +222,9 @@ export function pickPhotos(photos, n = 20) {
   const groups = new Map();
   for (const p of photos) { const l = label(p); groups.set(l, [...(groups.get(l) || []), p]); }
   if (groups.has('exterior')) groups.set('exterior', groups.get('exterior').slice(0, 3));
+  // Untagged photos are in listing order (exteriors first): spread the pick across the whole listing instead of its head.
+  const un = groups.get('unknown');
+  if (un && un.length > n) groups.set('unknown', [...Array(n)].map((_, i) => un[Math.floor(i * un.length / n)]));
   const order = [...ROOM_ORDER.filter(l => groups.has(l) && l !== 'unknown' && l !== 'exterior'),
     ...[...groups.keys()].filter(l => !ROOM_ORDER.includes(l)), 'unknown', 'exterior'].filter(l => groups.has(l));
   const out = [];

@@ -89,3 +89,6 @@ if (leaseRent('Rent-ready home listed at $129,900') !== null || leaseRent('Great
 const ph = (l, i) => ({ href: l + i, tags: [{ label: l, probability: 0.9 }] });
 const pick = pickPhotos([...Array(25)].map((_, i) => ph('exterior', i)).concat([ph('kitchen', 0), ph('bathroom', 0), ph('bedroom', 0)]));
 if (pick.length !== 6 || pick[0].href !== 'kitchen0' || pick.filter(p => p.href.startsWith('exterior')).length !== 3) throw new Error('pickPhotos');
+// Untagged listing of 40: the pick spans the whole listing, not the first 20
+const un40 = pickPhotos([...Array(40)].map((_, i) => ({ href: 'p' + i })));
+if (un40.length !== 20 || un40[19].href !== 'p38') throw new Error('untagged spread');
