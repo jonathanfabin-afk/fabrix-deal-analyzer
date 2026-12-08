@@ -516,6 +516,7 @@ async function autofill(input) {
 // Fabrix reads the listing photos and prices a turnkey make-ready (goal 'rental': durable, tenant-ready, systems kept
 // unless clearly failed). Called straight from the browser: the edge function is public and rate-limits per IP (3/day).
 const FABRIX = 'https://bgwwocpbmyfwkzpxoowb.supabase.co/functions/v1/analyze-rehab-photos';
+const UNIT = { sqft: 'רגל רבוע', sf: 'רגל רבוע', lf: 'רגל אורך', ea: 'יחידות', each: 'יחידות', ls: 'קומפלט', lump: 'קומפלט', room: 'חדרים', rooms: 'חדרים', sq: 'ריבועי גג' };
 const bigPhoto = u => u.replace(/s\.jpg$/, 'od-w1024_h768.jpg'); // realtor's href is a 4KB thumbnail
 // ponytail: Google's public translate endpoint (no key, CORS open); on any failure the English text stays.
 async function toHebrew(texts) {
@@ -597,7 +598,7 @@ function renderProp() {
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${q}">מפה ↗</a></div></div>
     ${S.prop.rehab ? `<details><summary>שיפוץ להכנה להשכרה לפי Fabrix: ${usd(S.prop.rehab.p50)} (עד ${usd(S.prop.rehab.p90)}, ביטחון ${{ high: 'גבוה', med: 'בינוני', low: 'נמוך' }[S.prop.rehab.confidence] || '—'})</summary>
       <div class="scroll"><table class="t num"><tr><th>פריט</th><th>תמונות</th><th>כמות</th><th>עלות</th></tr>
-      ${S.prop.rehab.scope.map(l => `<tr><td class="l">${esc(l.description)}</td><td>${[...new Set((l.evidence || []).map(e => e.photo_index + 1))].join(', ') || '—'}</td><td>${esc(l.qty)} ${esc(l.unit)}</td><td>${usd(l.qty * l.unit_cost_p50)}</td></tr>`).join('')}</table></div>
+      ${S.prop.rehab.scope.map(l => `<tr><td class="l">${esc(l.description)}</td><td>${[...new Set((l.evidence || []).map(e => e.photo_index + 1))].join(', ') || '—'}</td><td>${ISO(esc(l.qty))} ${esc(UNIT[String(l.unit).toLowerCase()] || l.unit)}</td><td>${usd(l.qty * l.unit_cost_p50)}</td></tr>`).join('')}</table></div>
       ${S.prop.rehab.photos.length ? `<div class="rphotos">${S.prop.rehab.photos.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt="תמונה ${i + 1}"><span>${i + 1}</span></a>`).join('')}</div>` : ''}
       ${S.prop.rehab.unknowns.length ? `<p class="note">לא ניתן לראות בתמונות: ${esc(S.prop.rehab.unknowns.join(' · '))}</p>` : ''}</details>` : ''}
     <p class="note">נתונים: realtor.com. השווי הוא חציון ${val?.n || ''} הערכות אוטומטיות למצב הנוכחי (עדכנו לפי השיפוץ). השכירות היא חציון ${rent?.n || ''} דירות להשכרה באותו מיקוד. מס הנכס הוא של ${S.prop.taxYear || 'השנה האחרונה'} אצל הבעלים הנוכחי: באלבמה בית להשכרה נישום ב-20% במקום 10% לבית מגורים של בעליו, כך שהמס שלכם יכול לצאת כפול.</p>`;
