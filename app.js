@@ -1,4 +1,4 @@
-import * as C from './calc.js?v=8';
+import * as C from './calc.js?v=9';
 
 // ---------- field schema ----------
 // [id, label, default, kind ($ % n yr mo sel chk), hint?]
@@ -266,8 +266,9 @@ function renderRental(v) {
       <div class="offer">המחיר הגבוה ביותר שעדיין נותן
         <select id="om"><option value="coc">תשואה על ההון של</option><option value="cap">תשואה נטו של</option><option value="cf">תזרים חודשי של</option><option value="below">הנחה מהשווי של</option></select>
         <input id="ot" type="text" inputmode="decimal" value="${offerTarget.target}"> <span>${offerTarget.metric === 'cf' ? '$' : '%'}</span></div>
-      <p class="big">${best == null ? 'לא ניתן להגיע בשום מחיר' : usd(best)}</p>
-      ${best != null ? `<button class="pill a sm" data-use="${Math.floor(best)}">השתמשו במחיר הזה</button>` : ''}
+      <p class="big">${best == null ? 'לא ניתן להגיע בשום מחיר' : best === Infinity ? 'אין תקרה' : usd(best)}</p>
+      ${best === Infinity ? '<p class="note">היעד הזה מתקיים בכל מחיר, ולכן הוא לא קובע תקרה. בקנייה במזומן התזרים לא תלוי במחיר: בחרו תשואה על ההון או הנחה מהשווי.</p>' : ''}
+      ${best != null && best !== Infinity ? `<button class="pill a sm" data-use="${Math.floor(best)}">השתמשו במחיר הזה</button>` : ''}
     </section>
     ${projCard(v, r)}
     ${partnersHtml}`;

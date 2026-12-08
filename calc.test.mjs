@@ -39,6 +39,7 @@ near(s.balloonUpb, amortization(75000, 7, 360)[59].end);
 const p = maxOffer(base, 'coc', 0.08);
 near(rental({ ...base, price: p }).coc, 0.08, 1e-4);
 near(rental({ ...base, price: maxOffer(base, 'below', 0.15) }).belowArv, 0.15, 1e-4);
+if (maxOffer({ ...base, financing: 'cash', rent: 5000 }, 'cf', 100) !== Infinity) throw new Error('cash cash-flow target should have no ceiling');
 
 // Resale: the deal-sheet example (95K + 2x1.5K closings + 10K margin + 12K rehab vs 150K ARV)
 const rs = resale({ ...base, contract: 95000, asking: 108000, exit: 'double', resaleClosingA: 1500, resaleClosingB: 1500,

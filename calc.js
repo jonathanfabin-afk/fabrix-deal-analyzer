@@ -176,7 +176,8 @@ export function maxOffer(i, metric, target) {
     const r = rental({ ...i, price });
     return metric === 'coc' ? (r.coc ?? -Infinity) : metric === 'cap' ? r.capRate : metric === 'below' ? r.belowArv : r.cf / 12;
   };
-  return solveDown(f, target, 1, Math.max(i.arv, i.price, 1) * 3);
+  const hi = Math.max(i.arv, i.price, 1) * 3, p = solveDown(f, target, 1, hi);
+  return p === hi ? Infinity : p; // target holds at any price (e.g. cash flow on a cash purchase): no ceiling
 }
 
 export function maxFlipOffer(i, targetProfit) {
