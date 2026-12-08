@@ -45,7 +45,7 @@ function rdc(body) {
 function doGet(e) {
   const id = String((e && e.parameter && e.parameter.id) || '');
   if (!/^\d{5,15}$/.test(id)) return out({ ok: false, error: 'bad_id' });
-  const cache = CacheService.getScriptCache(), hit = cache.get('q' + id);
+  const cache = CacheService.getScriptCache(), hit = cache.get('r' + id);
   if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
 
   const props = PropertiesService.getScriptProperties(), day = 'n' + new Date().toISOString().slice(0, 10);
@@ -56,7 +56,7 @@ function doGet(e) {
   const d = rdc({ operationName: 'HomeDetail', variables: { property_id: id },
     query: 'query HomeDetail($property_id: ID!){home(property_id:$property_id){property_id status list_price last_sold_price ' +
       'description{beds baths sqft year_built type} location{address{line city state_code postal_code}} ' +
-      'tax_history{year tax} hoa{fee} estimates{current_values{estimate source{name}}} photos(limit:20, https:true){href}}}' });
+      'tax_history{year tax} hoa{fee} estimates{current_values{estimate source{name}}} photos(limit:20, https:true){href} description{text} details{category text}}}' });
   const home = d && d.home;
   if (!home) return out({ ok: false, error: 'not_found' });
 
@@ -67,7 +67,7 @@ function doGet(e) {
   const rents = ((s && s.home_search && s.home_search.results) || []).filter(r => r.list_price).map(r => [r.description && r.description.beds, r.list_price]);
 
   const json = JSON.stringify({ ok: true, home, rents });
-  cache.put('q' + id, json, 21600);
+  cache.put('r' + id, json, 21600);
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 

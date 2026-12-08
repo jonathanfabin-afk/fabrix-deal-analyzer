@@ -510,7 +510,7 @@ async function autofill(input) {
       store.set(cacheKey, data); // ponytail: cached forever per property in this browser; clear site data to refresh
     }
     applyRealtor(data, address);
-    estimateRehab(id, data.home?.photos || []);
+    estimateRehab(id, data.home?.photos || [], listingText(data.home));
   } catch { msg.textContent = 'אין חיבור לשירות הנתונים. נסו שוב בעוד רגע.'; }
 }
 // Fabrix reads the listing photos and prices a turnkey make-ready (goal 'rental': durable, tenant-ready, systems kept
@@ -528,21 +528,26 @@ async function toHebrew(texts) {
     return out.length === texts.length ? out : [];
   } catch { return []; }
 }
-async function estimateRehab(id, photos) {
+// The seller's description + the condition-relevant MLS fields (systems, roof, construction), for what photos can't show.
+const DETAIL_CATS = /heating|cooling|building|construction|exterior|roof|utilit|interior/i;
+const listingText = h => [h?.description?.text, ...(h?.details || []).filter(d => DETAIL_CATS.test(d.category)).map(d => `${d.category}: ${(d.text || []).join('; ')}`)]
+  .filter(Boolean).join('\n').slice(0, 2500);
+const LISTING_NOTE = ".\n\nLISTING TEXT (the seller's own words and MLS fields, may be optimistic): use it to resolve known_unknowns (roof, HVAC, water heater, plumbing, electrical) and do NOT price an item the listing says was recently replaced or updated; if it says photos are old or a tenant is in place, weigh the photos accordingly.\n";
+async function estimateRehab(id, photos, listing = '') {
   const msg = $('#fillmsg'), base = msg.textContent;
   if (!photos.length) { msg.textContent = base + ' אין תמונות למודעה, אז תקציב השיפוץ נשאר ידני.'; return; }
-  let est = store.get('fbx2:' + id); // fbx2: turnkey request + budget rule; older cached estimates are ignored
+  let est = store.get('fbx3:' + id); // fbx3: + listing text; older cached estimates are ignored
   if (!est) {
     msg.textContent = base + ' Fabrix מעריך שיפוץ מהתמונות (עד דקה)…';
     try {
       const res = await fetch(FABRIX, { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ photo_urls: photos.map(p => bigPhoto(p.href)), user_intent: { goal: 'rental', skip_categories: [TURNKEY] } }) });
+        body: JSON.stringify({ photo_urls: photos.map(p => bigPhoto(p.href)), user_intent: { goal: 'rental', skip_categories: [TURNKEY + (listing ? LISTING_NOTE + listing : '')] } }) });
       est = await res.json();
       if (!res.ok || !(est.range_p50 >= 0)) { msg.textContent = base + (res.status === 429 ? ' Fabrix: נוצלו 3 הערכות התמונות של היום, הזינו שיפוץ ידנית.' : ' Fabrix לא הצליח להעריך מהתמונות, הזינו שיפוץ ידנית.'); return; }
-      store.set('fbx2:' + id, est);
+      store.set('fbx3:' + id, est);
     } catch { msg.textContent = base + ' אין חיבור ל-Fabrix, הזינו שיפוץ ידנית.'; return; }
   }
-  if (!est.he) { est.he = await toHebrew([...(est.scope || []).map(l => l.description), ...(est.known_unknowns || [])]); store.set('fbx2:' + id, est); }
+  if (!est.he) { est.he = await toHebrew([...(est.scope || []).map(l => l.description), ...(est.known_unknowns || [])]); store.set('fbx3:' + id, est); }
   if (S.prop?.id !== id) return; // another address was picked meanwhile
   const he = est.he || [], n = (est.scope || []).length;
   const lines = (est.scope || []).map((l, i) => ({ ...l, description: he[i] || l.description }));
@@ -553,6 +558,8 @@ async function estimateRehab(id, photos) {
   S.auto = [...new Set([...S.auto, 'rehab'])];
   S.prop.rehab = { p50: sum(firm, 'unit_cost_p50'), p90: sum(firm, 'unit_cost_p90'), photos: est.photo_urls || [], scope: firm, maybe,
     unknowns: (est.known_unknowns || []).map((u, i) => he[n + i] || u) };
+  const desc = S.prop.desc || '';
+  if (desc && !S.prop.descHe) S.prop.descHe = (await toHebrew([desc]))[0] || desc;
   msg.textContent = base.replace('תקציב השיפוץ הוא 0', firm.length ? 'תקציב השיפוץ הוא מה ש-Fabrix ראה בתמונות כנזק או צורך ברור' : 'Fabrix לא ראה בתמונות שום דבר שחייב תיקון, אז תקציב השיפוץ הוא 0');
   syncInputs(); renderProp(); update();
 }
@@ -575,7 +582,7 @@ function applyRealtor({ home: h, rents }, address) {
   S.auto = filled;
   S.prop = { prop: { bedrooms: d.beds, bathrooms: d.baths, squareFootage: d.sqft, yearBuilt: d.year_built, propertyType: d.type, lastSalePrice: h.last_sold_price },
     value: est.length ? { priceRangeLow: Math.min(...est), priceRangeHigh: Math.max(...est), n: est.length } : null,
-    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year, id: h.property_id };
+    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year, id: h.property_id, desc: h.description?.text || '' };
   S.address = ad.line ? `${ad.line}, ${ad.city}, ${ad.state_code} ${ad.postal_code}` : address;
   $('#addr').value = S.address;
   $('#fillmsg').textContent = !filled.length ? 'לא נמצאו נתונים לנכס. הזינו את המספרים ידנית.'
@@ -600,6 +607,7 @@ function renderProp() {
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+realtor.com">Realtor ↗</a>
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+redfin">Redfin ↗</a>
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${q}">מפה ↗</a></div></div>
+    ${S.prop.desc ? `<details><summary>תיאור המודעה</summary><p class="note">${esc(S.prop.descHe || S.prop.desc)}</p></details>` : ''}
     ${S.prop.rehab ? `<details><summary>${S.prop.rehab.scope.length ? `תיקונים נדרשים לפי Fabrix: ${usd(S.prop.rehab.p50)} (עד ${usd(S.prop.rehab.p90)})` : 'Fabrix: לא נראה בתמונות שום דבר שחייב תיקון'}${S.prop.rehab.maybe?.length ? ` · עוד ${S.prop.rehab.maybe.length} אפשריים, לא בתקציב` : ''}</summary>
       <div class="scroll"><table class="t num"><tr><th>פריט</th><th>תמונות</th><th>כמות</th><th>עלות</th></tr>
       ${S.prop.rehab.scope.map(l => `<tr><td class="l">${esc(l.description)}</td><td>${[...new Set((l.evidence || []).map(e => e.photo_index + 1))].join(', ') || '—'}</td><td>${ISO(esc(l.qty))} ${esc(UNIT[String(l.unit).toLowerCase()] || l.unit)}</td><td>${usd(l.qty * l.unit_cost_p50)}</td></tr>`).join('')}</table></div>
