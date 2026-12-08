@@ -512,7 +512,7 @@ async function rc(path, params, key) {
 }
 async function autofill(address) {
   const key = store.get('rcKey');
-  if (!key) { $('#keydlg').showModal(); return; }
+  if (!key) { $('#fillmsg').textContent = 'לנכס מזילו: פתחו את דף הנכס בזילו ולחצו על הסימנייה "זילו ← מחשבון".'; return; }
   const msg = $('#fillmsg');
   msg.textContent = 'מושך רשומות ציבוריות, הערכת שווי ושכירות…';
   const cacheKey = 'rc:' + address.toLowerCase().trim();
@@ -583,6 +583,20 @@ buildInputs();
 $('.tabs').innerHTML = Object.entries(TYPES).map(([t, l]) => `<button role="tab" data-t="${t}">${l}</button>`).join('');
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.type = b.dataset.t; syncInputs(); update(); } });
 $('#addr').value = S.address;
+// Bookmarklet: runs on the Zillow page the owner is viewing (no scraping from here), finds the property object
+// in the page's embedded JSON and opens this calculator with a #s= deal link.
+// ponytail: depends on Zillow's page JSON (__NEXT_DATA__ with zpid/address/price); if Zillow changes it, update the key names below.
+const ZILLOW_BM = `(()=>{let d,P=null;const seen=new Set();try{d=JSON.parse(document.getElementById('__NEXT_DATA__').textContent)}catch(e){}
+const walk=o=>{if(!o||typeof o!='object'||P||seen.has(o))return;seen.add(o);
+if(o.zpid&&o.address&&typeof o.address=='object'&&('price' in o||'zestimate' in o)){P=o;return}
+for(const k in o){let v=o[k];if(typeof v=='string'&&v.length>200&&v[0]=='{'&&v.includes('zpid')){try{v=JSON.parse(v)}catch(e){}}walk(v)}};
+walk(d);if(!P){alert('לא נמצאו נתוני נכס. פתחו את דף הנכס עצמו בזילו.');return}
+const n=x=>Number(x)>0?Number(x):undefined,a=P.address,th=(P.taxHistory||[]).find(t=>t&&t.taxPaid);
+const v={price:n(P.price),arv:n(P.zestimate)||n(P.price),rent:n(P.rentZestimate),taxes:n(P.taxAnnualAmount)||n(th&&th.taxPaid),hoa:n(P.monthlyHoaFee),insurance:n(P.annualHomeownersInsurance)};
+Object.keys(v).forEach(k=>v[k]===undefined&&delete v[k]);
+const s={type:'rental',address:[a.streetAddress,a.city,(a.state||'')+' '+(a.zipcode||'')].filter(Boolean).join(', '),v,prop:{prop:{bedrooms:P.bedrooms,bathrooms:P.bathrooms,squareFootage:P.livingArea,yearBuilt:P.yearBuilt,propertyType:P.homeType}}};
+open('${location.origin}${location.pathname}#s='+btoa(unescape(encodeURIComponent(JSON.stringify(s)))))})()`;
+$('#zbm').href = 'javascript:' + encodeURIComponent(ZILLOW_BM.replace(/\n/g, ''));
 // ponytail: owner gate is a remembered ?me flag, not auth. Fine because the RentCast key lives only in the owner's browser.
 if (new URLSearchParams(location.search).has('me')) store.set('owner', true);
 if (!store.get('owner')) {
