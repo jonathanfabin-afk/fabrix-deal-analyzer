@@ -9,17 +9,17 @@ function doPost(e) {
   if (d._honey) return out({ ok: true }); // bot
   const s = (k, n) => String(d[k] || '').trim().slice(0, n);
   const name = s('name', 100), phone = s('phone', 30), email = s('email', 120),
-    budget = s('budget', 60), timing = s('timing', 60), notes = s('notes', 2000);
+    budget = s('budget', 60), timing = s('timing', 60), notes = s('notes', 2000), source = s('source', 60), utm = s('utm', 60);
   if (!name || phone.replace(/\D/g, '').length < 9 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return out({ ok: false });
 
   // every submission is saved; only the emails are skipped for a repeat within 10 minutes (anti-spam)
-  SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].appendRow([new Date(), name, phone, email, budget, timing, notes]);
+  SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].appendRow([new Date(), name, phone, email, budget, timing, notes, source, utm]);
   const cache = CacheService.getScriptCache(), key = email.toLowerCase();
   if (cache.get(key)) return out({ ok: true });
   cache.put(key, '1', 600);
 
   const esc = x => x.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const rows = [['שם', name], ['טלפון', phone], ['מייל', email], ['תקציב', budget], ['מתי', timing], ['הערות', notes]]
+  const rows = [['שם', name], ['טלפון', phone], ['מייל', email], ['תקציב', budget], ['מתי', timing], ['הערות', notes], ['איך הגיע', source + (utm ? ' (' + utm + ')' : '')]]
     .map(([k, v]) => `<tr><td style="padding:6px 12px;color:#666">${k}</td><td style="padding:6px 12px"><b>${esc(v)}</b></td></tr>`).join('');
   MailApp.sendEmail({ to: OWNER, replyTo: email, subject: 'מועמד חדש לתוכנית: ' + name,
     htmlBody: `<div dir="rtl"><table>${rows}</table><p><a href="https://wa.me/${phone.replace(/\D/g, '').replace(/^0/, '972')}">לפתוח וואטסאפ איתו</a></p></div>` });
