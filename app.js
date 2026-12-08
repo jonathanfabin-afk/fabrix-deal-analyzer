@@ -246,7 +246,9 @@ function renderRental(v) {
     </div>
     <section class="card"><h3>בדיקות מהירות</h3>${checks([
       [r.cf > 0, `תזרים חיובי (${usd(r.cf / 12)} לחודש)`],
-      [r.belowArv >= 0.15, `העלות הכוללת ${usd(r.allIn)} מול שווי ${usd(v.arv)}: ${r.belowArv >= 0 ? pct(r.belowArv) + ' מתחת לשווי' : pct(-r.belowArv) + ' מעל השווי'} (יעד: לפחות ${ISO('15%')} מתחת)`],
+      // A turnkey rental bought on the market closes near value; the return is the cash flow. The 15%-below target lives in
+      // the flip / BRRRR / investor-deal tabs, where renovation or a negotiated buy creates the margin.
+      [v.price <= v.arv, `מחיר הרכישה ${usd(v.price)} מול שווי ${usd(v.arv)}: ${v.arv ? (v.price <= v.arv ? pct(1 - v.price / v.arv) + ' מתחת לשווי' : pct(v.price / v.arv - 1) + ' מעל השווי') : ''} (יעד: לא לשלם מעל השווי)`],
       [r.onePct >= 0.01, `השכירות היא ${pct(r.onePct, 2)} ממחיר + שיפוץ (כלל ה-${ISO('1%')})`],
       ...(r.dscr != null ? [[r.dscr >= 1.25, `יחס כיסוי חוב (DSCR) ${ISO(num(r.dscr))} (מלווים רוצים ${ISO('1.25+')})`]] : []),
       [r.breakEvenOcc <= 0.85, `תפוסת איזון ${pct(r.breakEvenOcc)}`],
