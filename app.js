@@ -510,7 +510,33 @@ async function autofill(input) {
       store.set(cacheKey, data); // ponytail: cached forever per property in this browser; clear site data to refresh
     }
     applyRealtor(data, address);
+    estimateRehab(id, data.home?.photos || []);
   } catch { msg.textContent = 'אין חיבור לשירות הנתונים. נסו שוב בעוד רגע.'; }
+}
+// Fabrix reads the listing photos and prices a turnkey make-ready (goal 'rental': durable, tenant-ready, systems kept
+// unless clearly failed). Called straight from the browser: the edge function is public and rate-limits per IP (3/day).
+const FABRIX = 'https://bgwwocpbmyfwkzpxoowb.supabase.co/functions/v1/analyze-rehab-photos';
+const bigPhoto = u => u.replace(/s\.jpg$/, 'od-w1024_h768.jpg'); // realtor's href is a 4KB thumbnail
+async function estimateRehab(id, photos) {
+  const msg = $('#fillmsg'), base = msg.textContent;
+  if (!photos.length) { msg.textContent = base + ' אין תמונות למודעה, אז תקציב השיפוץ נשאר ידני.'; return; }
+  let est = store.get('fbx:' + id);
+  if (!est) {
+    msg.textContent = base + ' Fabrix מעריך שיפוץ מהתמונות (עד דקה)…';
+    try {
+      const res = await fetch(FABRIX, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ photo_urls: photos.map(p => bigPhoto(p.href)), user_intent: { goal: 'rental' } }) });
+      est = await res.json();
+      if (!res.ok || !(est.range_p50 >= 0)) { msg.textContent = base + (res.status === 429 ? ' Fabrix: נוצלו 3 הערכות התמונות של היום, הזינו שיפוץ ידנית.' : ' Fabrix לא הצליח להעריך מהתמונות, הזינו שיפוץ ידנית.'); return; }
+      store.set('fbx:' + id, est);
+    } catch { msg.textContent = base + ' אין חיבור ל-Fabrix, הזינו שיפוץ ידנית.'; return; }
+  }
+  if (S.prop?.id !== id) return; // another address was picked meanwhile
+  S.v.rehab = Math.round(est.range_p50);
+  S.auto = [...new Set([...S.auto, 'rehab'])];
+  S.prop.rehab = { p50: est.range_p50, p90: est.range_p90, confidence: est.confidence, scope: est.scope || [], unknowns: est.known_unknowns || [] };
+  msg.textContent = base.replace('תקציב השיפוץ הוא 0', 'תקציב השיפוץ הוא הערכת Fabrix מהתמונות');
+  syncInputs(); renderProp(); update();
 }
 function applyRealtor({ home: h, rents }, address) {
   const filled = [], set = (k, val) => { if (val > 0) { S.v[k] = Math.round(val); filled.push(k); } };
@@ -526,16 +552,16 @@ function applyRealtor({ home: h, rents }, address) {
   set('hoa', h.hoa?.fee);
   // Demo defaults belong to no house: after a lookup they would drive the checks, so reset them to this property.
   if (!forSale && est.length) S.v.price = Math.round(C.median(est)); // off-market: no asking price, the offer starts at value
-  S.v.rehab = 0; // the data can't see condition; a budget is entered only when the house needs work
+  S.v.rehab = 0; // until Fabrix prices the photos (estimateRehab); stays 0 when there are none
   S.v.closing = Math.round(S.v.price * 0.02); // ponytail: buyer closing as 2% of price, a rule of thumb; edit when the title quote arrives
   S.auto = filled;
   S.prop = { prop: { bedrooms: d.beds, bathrooms: d.baths, squareFootage: d.sqft, yearBuilt: d.year_built, propertyType: d.type, lastSalePrice: h.last_sold_price },
     value: est.length ? { priceRangeLow: Math.min(...est), priceRangeHigh: Math.max(...est), n: est.length } : null,
-    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year };
+    rent: r && { rentRangeLow: r.low, rentRangeHigh: r.high, n: r.n }, listing: forSale ? { price: h.list_price } : null, taxYear: tax?.year, id: h.property_id };
   S.address = ad.line ? `${ad.line}, ${ad.city}, ${ad.state_code} ${ad.postal_code}` : address;
   $('#addr').value = S.address;
   $('#fillmsg').textContent = !filled.length ? 'לא נמצאו נתונים לנכס. הזינו את המספרים ידנית.'
-    : `מולאו ${filled.length} שדות מהנתונים (מסומנים). ${forSale ? '' : 'הבית לא מוצע למכירה כרגע, אז מחיר הרכישה הוזן לפי השווי: עדכנו אותו להצעה שלכם. '}תקציב השיפוץ הוא 0 ועלויות הסגירה 2% מהמחיר: עדכנו אם הבית צריך שיפוץ.`;
+    : `מולאו ${filled.length} שדות מהנתונים (מסומנים). ${forSale ? '' : 'הבית לא מוצע למכירה כרגע, אז מחיר הרכישה הוזן לפי השווי: עדכנו אותו להצעה שלכם. '}תקציב השיפוץ הוא 0 ועלויות הסגירה 2% מהמחיר.`;
   syncInputs(); renderProp(); update();
 }
 
@@ -556,6 +582,10 @@ function renderProp() {
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+realtor.com">Realtor ↗</a>
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+redfin">Redfin ↗</a>
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${q}">מפה ↗</a></div></div>
+    ${S.prop.rehab ? `<details><summary>שיפוץ להכנה להשכרה לפי Fabrix: ${usd(S.prop.rehab.p50)} (עד ${usd(S.prop.rehab.p90)}, ביטחון ${{ high: 'גבוה', med: 'בינוני', low: 'נמוך' }[S.prop.rehab.confidence] || '—'})</summary>
+      <div class="scroll"><table class="t num"><tr><th>פריט</th><th>כמות</th><th>עלות</th></tr>
+      ${S.prop.rehab.scope.map(l => `<tr><td class="l">${esc(l.description)}</td><td>${esc(l.qty)} ${esc(l.unit)}</td><td>${usd(l.qty * l.unit_cost_p50)}</td></tr>`).join('')}</table></div>
+      ${S.prop.rehab.unknowns.length ? `<p class="note">לא ניתן לראות בתמונות: ${esc(S.prop.rehab.unknowns.join(' · '))}</p>` : ''}</details>` : ''}
     <p class="note">נתונים: realtor.com. השווי הוא חציון ${val?.n || ''} הערכות אוטומטיות למצב הנוכחי (עדכנו לפי השיפוץ). השכירות היא חציון ${rent?.n || ''} דירות להשכרה באותו מיקוד. מס הנכס הוא של ${S.prop.taxYear || 'השנה האחרונה'} אצל הבעלים הנוכחי: באלבמה בית להשכרה נישום ב-20% במקום 10% לבית מגורים של בעליו, כך שהמס שלכם יכול לצאת כפול.</p>`;
 }
 
