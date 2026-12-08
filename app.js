@@ -517,6 +517,15 @@ async function autofill(input) {
 // unless clearly failed). Called straight from the browser: the edge function is public and rate-limits per IP (3/day).
 const FABRIX = 'https://bgwwocpbmyfwkzpxoowb.supabase.co/functions/v1/analyze-rehab-photos';
 const bigPhoto = u => u.replace(/s\.jpg$/, 'od-w1024_h768.jpg'); // realtor's href is a 4KB thumbnail
+// ponytail: Google's public translate endpoint (no key, CORS open); on any failure the English text stays.
+async function toHebrew(texts) {
+  try {
+    const q = texts.map(t => String(t).replace(/\n/g, ' ')).join('\n');
+    const d = await (await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=he&dt=t&q=' + encodeURIComponent(q))).json();
+    const out = d[0].map(seg => seg[0]).join('').split('\n').map(t => t.trim());
+    return out.length === texts.length ? out : [];
+  } catch { return []; }
+}
 async function estimateRehab(id, photos) {
   const msg = $('#fillmsg'), base = msg.textContent;
   if (!photos.length) { msg.textContent = base + ' אין תמונות למודעה, אז תקציב השיפוץ נשאר ידני.'; return; }
@@ -531,10 +540,14 @@ async function estimateRehab(id, photos) {
       store.set('fbx:' + id, est);
     } catch { msg.textContent = base + ' אין חיבור ל-Fabrix, הזינו שיפוץ ידנית.'; return; }
   }
+  if (!est.he) { est.he = await toHebrew([...(est.scope || []).map(l => l.description), ...(est.known_unknowns || [])]); store.set('fbx:' + id, est); }
   if (S.prop?.id !== id) return; // another address was picked meanwhile
   S.v.rehab = Math.round(est.range_p50);
   S.auto = [...new Set([...S.auto, 'rehab'])];
-  S.prop.rehab = { p50: est.range_p50, p90: est.range_p90, confidence: est.confidence, scope: est.scope || [], unknowns: est.known_unknowns || [] };
+  const he = est.he || [], n = (est.scope || []).length;
+  S.prop.rehab = { p50: est.range_p50, p90: est.range_p90, confidence: est.confidence, photos: est.photo_urls || [],
+    scope: (est.scope || []).map((l, i) => ({ ...l, description: he[i] || l.description })),
+    unknowns: (est.known_unknowns || []).map((u, i) => he[n + i] || u) };
   msg.textContent = base.replace('תקציב השיפוץ הוא 0', 'תקציב השיפוץ הוא הערכת Fabrix מהתמונות');
   syncInputs(); renderProp(); update();
 }
@@ -583,8 +596,9 @@ function renderProp() {
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+redfin">Redfin ↗</a>
       <a class="pill g sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${q}">מפה ↗</a></div></div>
     ${S.prop.rehab ? `<details><summary>שיפוץ להכנה להשכרה לפי Fabrix: ${usd(S.prop.rehab.p50)} (עד ${usd(S.prop.rehab.p90)}, ביטחון ${{ high: 'גבוה', med: 'בינוני', low: 'נמוך' }[S.prop.rehab.confidence] || '—'})</summary>
-      <div class="scroll"><table class="t num"><tr><th>פריט</th><th>כמות</th><th>עלות</th></tr>
-      ${S.prop.rehab.scope.map(l => `<tr><td class="l">${esc(l.description)}</td><td>${esc(l.qty)} ${esc(l.unit)}</td><td>${usd(l.qty * l.unit_cost_p50)}</td></tr>`).join('')}</table></div>
+      <div class="scroll"><table class="t num"><tr><th>פריט</th><th>תמונות</th><th>כמות</th><th>עלות</th></tr>
+      ${S.prop.rehab.scope.map(l => `<tr><td class="l">${esc(l.description)}</td><td>${[...new Set((l.evidence || []).map(e => e.photo_index + 1))].join(', ') || '—'}</td><td>${esc(l.qty)} ${esc(l.unit)}</td><td>${usd(l.qty * l.unit_cost_p50)}</td></tr>`).join('')}</table></div>
+      ${S.prop.rehab.photos.length ? `<div class="rphotos">${S.prop.rehab.photos.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt="תמונה ${i + 1}"><span>${i + 1}</span></a>`).join('')}</div>` : ''}
       ${S.prop.rehab.unknowns.length ? `<p class="note">לא ניתן לראות בתמונות: ${esc(S.prop.rehab.unknowns.join(' · '))}</p>` : ''}</details>` : ''}
     <p class="note">נתונים: realtor.com. השווי הוא חציון ${val?.n || ''} הערכות אוטומטיות למצב הנוכחי (עדכנו לפי השיפוץ). השכירות היא חציון ${rent?.n || ''} דירות להשכרה באותו מיקוד. מס הנכס הוא של ${S.prop.taxYear || 'השנה האחרונה'} אצל הבעלים הנוכחי: באלבמה בית להשכרה נישום ב-20% במקום 10% לבית מגורים של בעליו, כך שהמס שלכם יכול לצאת כפול.</p>`;
 }
