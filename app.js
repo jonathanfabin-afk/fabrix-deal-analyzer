@@ -661,7 +661,10 @@ if (VIEW) {
   $('#editcopy').addEventListener('click', async () => { location.hash = 'e=' + await pack(dealPayload()); location.reload(); });
 }
 buildInputs();
-$('.tabs').innerHTML = Object.entries(TYPES).map(([t, l]) => `<button role="tab" data-t="${t}">${l}</button>`).join('');
+// The investor-resale screen shows my fee and profit: owner's browser only.
+const OWNER = new URLSearchParams(location.search).has('me') || !!store.get('owner');
+if (!OWNER && S.type === 'resale') { if (VIEW) $('#editcopy').remove(); else S.type = 'rental'; }
+$('.tabs').innerHTML = Object.entries(TYPES).filter(([t]) => OWNER || t !== 'resale').map(([t, l]) => `<button role="tab" data-t="${t}">${l}</button>`).join('');
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.type = b.dataset.t; syncInputs(); update(); } });
 $('#addr').value = S.address;
 // ponytail: owner gate is a remembered ?me flag, not auth; the relay's daily cap is what actually limits use.
