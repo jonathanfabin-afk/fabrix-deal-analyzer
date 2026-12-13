@@ -244,6 +244,7 @@ footer .wrap{display:grid;gap:10px}
   .me .por{max-width:420px;transform:none}
 }
 </style>
+<script src="track.js"></script>
 </head>
 <body>
 <nav class="nav" aria-label="ראשי">
@@ -412,7 +413,7 @@ footer .wrap{display:grid;gap:10px}
 </section>
 
 <dialog id="applydlg" aria-labelledby="applyh">
-  <form id="applyform" novalidate>
+  <form id="applyform" novalidate data-clarity-mask="true">
     <button class="x" type="button" data-close aria-label="סגירה">×</button>
     <div class="step1">
       <h3 id="applyh">הגשת מועמדות</h3>
@@ -444,6 +445,7 @@ footer .wrap{display:grid;gap:10px}
 <footer><div class="wrap">
   <span>© יונתן פבין</span>
   <span>אינני מתווך נדל״ן מורשה ואינני יועץ השקעות. המידע באתר אינו ייעוץ השקעות ואינו תחליף לייעוץ משפטי, מיסויי או פיננסי. כל עסקה כפופה לבדיקה ולהסכם כתוב. תמונות: פרויקטים שבוצעו בפועל.</span>
+  <span>האתר משתמש ב-Microsoft Clarity, שמקליט את השימוש בדף (לחיצות, גלילה) כדי לשפר אותו. <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener" style="color:inherit">מדיניות הפרטיות</a></span>
 </div></footer>
 
 <script>
@@ -451,7 +453,7 @@ footer .wrap{display:grid;gap:10px}
 const APPLY_URL = 'https://script.google.com/macros/s/AKfycbxZ46XY3MjAc3br7QCux3ZhXmlx1mO3zUBeAgXtpPd7m6Ww_4AQ0Un58nY25xJWfOY/exec'; // the Web app URL from the Apps Script deployment
 (() => {
   const dlg = document.getElementById('applydlg'), f = document.getElementById('applyform'), err = f.querySelector('.err');
-  document.querySelectorAll('[data-apply], a[href="#apply"]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); dlg.showModal(); }));
+  document.querySelectorAll('[data-apply], a[href="#apply"]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); dlg.showModal(); window.clarity?.('event', 'apply_open'); }));
   if (/[?&]apply\b/.test(location.search)) dlg.showModal(); // direct link straight to the form
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
   f.addEventListener('submit', async e => {
@@ -465,7 +467,7 @@ const APPLY_URL = 'https://script.google.com/macros/s/AKfycbxZ46XY3MjAc3br7QCux3
       const res = await fetch(APPLY_URL, { method: 'POST', body: JSON.stringify(d) });
       const j = await res.json().catch(() => ({}));
       if (!j.ok) throw 0;
-      f.querySelector('.step1').hidden = true; f.querySelector('.step2').hidden = false;
+      window.clarity?.('event', 'apply_sent'); f.querySelector('.step1').hidden = true; f.querySelector('.step2').hidden = false;
     } catch { err.textContent = 'השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב.'; }
     finally { btn.disabled = false; btn.textContent = 'שליחה ←'; }
   });

@@ -134,6 +134,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:
 @media(max-width:560px){.fields{grid-template-columns:1fr}.nav .acts .g{display:none}.search{border-radius:24px;flex-direction:column}.search input{padding:12px}.search .pill{justify-content:center}.kpis.three{grid-template-columns:1fr}.card{padding:18px 16px}}
 @media print{.nav,.hero,.inputs,footer,.pill,#prop .links,dialog{display:none!important}.print-sheet #prop,.print-sheet #rtitle,.print-sheet #results>:not(.dealsheet){display:none!important}.grid{display:block}.results{position:static}.card{break-inside:avoid;border-color:#ccc}.kpi{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}}
 </style>
+<script src="track.js"></script>
 </head>
 <body>
 <nav class="nav"><a class="b" href="./"><img src="fabrix.png" alt="">יונתן פבין <small>מחשבון עסקאות</small></a><span class="acts"><button class="pill g sm" id="savedbtn" type="button">עסקאות שמורות</button><button class="pill g sm" id="reset" type="button">עסקה חדשה</button><button class="pill a sm" id="share" type="button">יצירת דף עסקה</button><button class="pill g sm pdfbtn" type="button">הורדת PDF</button><button class="pill a sm" id="editcopy" type="button">עריכת עותק</button></span></nav>
@@ -162,7 +163,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;width:
   </div>
 </main>
 
-<footer><span>מחשבון עסקאות · יונתן פבין</span><span>הערכות בלבד. אמתו כל מספר לפני רכישה. אין באמור ייעוץ השקעות.</span></footer>
+<footer><span>מחשבון עסקאות · יונתן פבין</span><span>הערכות בלבד. אמתו כל מספר לפני רכישה. אין באמור ייעוץ השקעות.</span><span>האתר משתמש ב-Microsoft Clarity, שמקליט את השימוש בדף (לחיצות, גלילה) כדי לשפר אותו. <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener" style="color:inherit">מדיניות הפרטיות</a></span></footer>
 
 <dialog id="savedlg">
   <h3>עסקאות שמורות</h3>
