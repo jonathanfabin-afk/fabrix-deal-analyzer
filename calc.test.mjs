@@ -92,3 +92,4 @@ if (pick.length !== 6 || pick[0].href !== 'kitchen0' || pick.filter(p => p.href.
 // Untagged listing of 40: the pick spans the whole listing, not the first 20
 const un40 = pickPhotos([...Array(40)].map((_, i) => ({ href: 'p' + i })));
 if (un40.length !== 20 || un40[19].href !== 'p38') throw new Error('untagged spread');
+near(rental({ ...base, guide: 5000 }).cashIn - rental(base).cashIn, 5000); // optional guidance counts in the cash the investor brings
