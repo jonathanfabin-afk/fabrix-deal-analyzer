@@ -56,7 +56,7 @@ a{color:inherit;text-decoration:none}
 .trust img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid rgba(255,255,255,.6)}
 
 /* before / after slider (hero centerpiece + gallery) */
-.ba{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;background:#222;isolation:isolate;--p:50%}
+.ba{margin:0;position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;background:#222;isolation:isolate;--p:50%}
 .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ba .after{clip-path:inset(0 0 0 var(--p))}
 .ba .knob{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;z-index:2;pointer-events:none;box-shadow:0 0 20px rgba(0,0,0,.4)}
@@ -65,6 +65,7 @@ a{color:inherit;text-decoration:none}
 .ba .tag{position:absolute;top:14px;z-index:2;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(6px)}
 .ba .tag.l{left:14px}.ba .tag.r{right:14px}
 .ba figcaption{position:absolute;bottom:0;inset-inline:0;z-index:2;padding:40px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:15px;font-weight:500}
+.ba.ext{aspect-ratio:3/2}
 .hero .ba{aspect-ratio:5/4;box-shadow:0 60px 120px -50px rgba(0,0,0,.8);transform:rotate(-1.5deg)}
 .hint{margin-top:12px;font-size:14px;opacity:.7;text-align:center}
 
@@ -77,14 +78,14 @@ a{color:inherit;text-decoration:none}
 .q:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
 .q blockquote{position:relative;margin:0;font-family:var(--serif);font-size:clamp(22px,2vw,28px);line-height:1.25;font-weight:700}
 .q blockquote:before{content:"״";display:block;font-size:80px;line-height:.6;color:var(--acc-hi)}
-.q cite{display:block;margin-top:14px;font-family:var(--sans);font-style:normal;font-size:13px;opacity:.7;font-weight:400}
+.q cite{display:block;margin-top:14px;font-family:var(--sans);font-style:normal;font-size:14px;opacity:.8;font-weight:400}
 .q cite a{text-decoration:underline}
 .pain .turn{margin-top:var(--s5);font-family:var(--serif);font-size:clamp(24px,2.6vw,38px);font-weight:900;line-height:1.1;max-width:22ch}
 .pain .turn em{font-style:normal;color:var(--acc-hi)}
 
 /* ---------- how (image steps) ---------- */
 .how{padding:var(--s6) 0}
-.q3s{padding:var(--s6) 0 0}.q3g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.q3g>div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px}.q3g b{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;font-size:20px}.q3g h3{font-family:var(--serif);font-size:24px;margin:14px 0 8px}.q3g p{margin:0;line-height:1.65;color:var(--mute)}
+.q3s{padding:var(--s6) 0}.q3g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.q3g>div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px}.q3g b{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;font-size:20px}.q3g h3{font-family:var(--serif);font-size:24px;margin:14px 0 8px}.q3g p{margin:0;line-height:1.65;color:var(--mute)}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
 .st{position:relative;margin:0;border-radius:var(--r);background:#fff;border:1px solid var(--line);padding:14px 14px 20px;transition:transform .4s var(--ease),box-shadow .4s var(--ease);cursor:default}
 .st:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(20,41,74,.45)}
@@ -143,7 +144,7 @@ a{color:inherit;text-decoration:none}
 .ph{min-height:300px;margin:0}.ph.w8{min-height:440px}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}.ph:hover img{transform:scale(1.04)}
 .ph figcaption,.reel figcaption{position:absolute;bottom:0;inset-inline:0;padding:40px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:14px;font-weight:500}
 .reels{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:var(--s2);margin-top:var(--s2)}
-.reel{border-radius:var(--r);overflow:hidden;position:relative;background:#000}
+.reel{margin:0;border-radius:var(--r);overflow:hidden;position:relative;background:#000}
 .reel video{width:100%;height:100%;object-fit:cover;aspect-ratio:9/16}
 .reel.wide video{position:absolute;inset:0;aspect-ratio:auto;height:100%}
 .tv{display:grid;grid-template-columns:1.3fr 1fr;gap:var(--s4);align-items:center;margin-bottom:var(--s5)}
@@ -168,7 +169,7 @@ a{color:inherit;text-decoration:none}
 
 /* ---------- me ---------- */
 .me{padding:var(--s6) 0}
-.me .in{display:grid;grid-template-columns:.9fr 1.1fr;gap:var(--s5);align-items:center}
+.me .in{display:grid;grid-template-columns:.9fr 1.1fr;gap:var(--s5);align-items:start}.obj+.obj{margin-top:var(--s2)!important}
 .me .por{border-radius:40px;overflow:hidden;aspect-ratio:4/5;transform:rotate(2deg);box-shadow:0 50px 100px -50px rgba(20,41,74,.7)}
 .me .por img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .me ul{list-style:none;padding:0;margin:0}
@@ -186,7 +187,7 @@ a{color:inherit;text-decoration:none}
 .final h2 em{font-style:normal;color:var(--acc-hi)}
 .final p{max-width:46ch;margin:0 auto var(--s4);opacity:.9}
 .final .acts{justify-content:center}
-footer{background:#0e1d35;color:rgba(255,255,255,.65);font-size:13px;line-height:1.6;padding:var(--s4) 0}
+footer{background:#0e1d35;color:rgba(255,255,255,.75);font-size:14px;line-height:1.6;padding:var(--s4) 0}
 footer .wrap{display:grid;gap:10px}
 
 
@@ -201,7 +202,7 @@ footer .wrap{display:grid;gap:10px}
 @keyframes lv{70%{box-shadow:0 0 0 9px rgba(255,59,48,0)}}
 .tvtxt .eb{color:var(--acc-hi)}
 .tvtxt h2{font-family:var(--serif);font-weight:900;font-size:clamp(32px,3.6vw,54px);line-height:1.05;margin:12px 0 14px}
-.tvtxt p{opacity:.85;margin:0 0 var(--s3)}
+.tvtxt p{color:inherit;opacity:.85;margin:0 0 var(--s3)}
 .tvthumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:var(--s3)}
 .tvthumbs img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px}
 .tvtxt small{display:block;margin-top:12px;font-size:12px;opacity:.6}
@@ -231,6 +232,7 @@ footer .wrap{display:grid;gap:10px}
 .js .rv{opacity:0;transform:translateY(30px);transition:opacity .9s var(--ease),transform .9s var(--ease)}.js .rv.on{opacity:1;transform:none}
 
 @media(max-width:900px){
+  :root{--s6:72px}
   body{font-size:17px}
   .nav .l{display:none}
   .hero .in,.me .in,.sheet{grid-template-columns:1fr}
@@ -263,8 +265,8 @@ footer .wrap{display:grid;gap:10px}
     </div>
     <div>
       <figure class="ba" style="--p:50%">
-        <img src="img/haviland-dr-before-exterior.jpg" alt="הבית לפני השיפוץ: לבנים אדומות" loading="eager">
-        <img class="after" src="img/haviland-dr-after-exterior.jpg" alt="אותו בית אחרי השיפוץ: לבן ומחודש" loading="eager">
+        <img src="img/haviland-dr-before-front.jpg" alt="הבית לפני השיפוץ: לבנים אדומות" loading="eager">
+        <img class="after" src="img/haviland-dr-after-front.jpg" alt="אותו בית אחרי השיפוץ: לבן ומחודש" loading="eager">
         <span class="knob" aria-hidden="true"></span>
         <span class="tag l">לפני</span><span class="tag r">אחרי</span>
         <input type="range" min="0" max="100" value="50" aria-label="השוואה לפני ואחרי">
@@ -353,15 +355,16 @@ footer .wrap{display:grid;gap:10px}
     <span class="eb">הבתים</span>
     <h2 class="h2 rv">ככה נראות העסקאות שלי. את הניסיון הזה אתם מקבלים.</h2>
     <div class="gal">
+      <figure class="ba w6 ext rv"><img src="img/catala-rd-before-exterior.jpg" alt="חזית הבית לפני השיפוץ" loading="lazy"><img class="after" src="img/catala-rd-after-exterior.jpg" alt="חזית אותו בית אחרי השיפוץ" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="חזית בית בוסטביה הילס, לפני ואחרי"><figcaption>וסטביה הילס · חזית הבית</figcaption></figure>
+      <figure class="ba w6 ext rv"><img src="img/branch-mill-before-exterior.jpg" alt="חזית הבית לפני השיפוץ" loading="lazy"><img class="after" src="img/branch-mill-after-exterior.jpg" alt="חזית אותו בית אחרי השיפוץ" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="חזית בית בבירמינגהם, לפני ואחרי"><figcaption>בירמינגהם · חזית הבית</figcaption></figure>
+      <figure class="ba w6 ext rv"><img src="img/westbury-rd-before-exterior.jpg" alt="חזית הבית לפני השיפוץ" loading="lazy"><img class="after" src="img/westbury-rd-after-exterior.jpg" alt="חזית אותו בית אחרי השיפוץ" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="חזית בית במאונטן ברוק, לפני ואחרי"><figcaption>מאונטן ברוק · חזית הבית</figcaption></figure>
+      <figure class="ba w6 ext rv"><img src="img/panorama-pl-before-exterior.jpg" alt="חזית הבית לפני השיפוץ" loading="lazy"><img class="after" src="img/panorama-pl-after-exterior.jpg" alt="חזית אותו בית אחרי השיפוץ" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="חזית בית בוסטביה הילס, לפני ואחרי"><figcaption>וסטביה הילס · חזית הבית</figcaption></figure>
+      <figure class="ba w6 ext rv"><img src="img/new-hope-mtn-before-exterior.jpg" alt="חזית הבית לפני השיפוץ" loading="lazy"><img class="after" src="img/new-hope-mtn-after-exterior.jpg" alt="חזית אותו בית אחרי השיפוץ" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="חזית בית באזור בירמינגהם, לפני ואחרי"><figcaption>אזור בירמינגהם · חזית הבית</figcaption></figure>
+      <figure class="ba w6 ext rv"><img src="img/briarcliff-rd-before-exterior.jpg" alt="חזית הבית לפני השיפוץ" loading="lazy"><img class="after" src="img/briarcliff-rd-after-exterior-wide.jpg" alt="חזית אותו בית אחרי השיפוץ" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="חזית בית במאונטן ברוק, לפני ואחרי"><figcaption>מאונטן ברוק · חזית הבית</figcaption></figure>
       <figure class="ba w6 rv"><img src="img/panorama-pl-before-kitchen.jpg" alt="מטבח לפני" loading="lazy"><img class="after" src="img/panorama-pl-after-kitchen.jpg" alt="מטבח אחרי" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="מטבח, לפני ואחרי"><figcaption>אזור בירמינגהם · מטבח</figcaption></figure>
       <figure class="ba w6 rv"><img src="img/haviland-dr-before-kitchen.jpg" alt="מטבח לפני" loading="lazy"><img class="after" src="img/haviland-dr-after-kitchen.jpg" alt="מטבח אחרי" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="מטבח שני, לפני ואחרי"><figcaption>אזור בירמינגהם · מטבח</figcaption></figure>
       <figure class="ph w8 rv"><img src="img/overton-rd-after-aerial.jpg" alt="בית משופץ מהאוויר" loading="lazy"><figcaption>מאונטן ברוק, אלבמה · נקנה, שופץ ונמכר</figcaption></figure>
       <figure class="ph w4 rv"><img src="img/overton-rd-after-bathroom.jpg" alt="חדר רחצה משופץ" loading="lazy"><figcaption>מאונטן ברוק · חדר רחצה</figcaption></figure>
-      <figure class="ba w6 rv"><img src="img/panorama-pl-before-living.jpg" alt="סלון לפני" loading="lazy"><img class="after" src="img/panorama-pl-after-living.jpg" alt="סלון אחרי" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="סלון, לפני ואחרי"><figcaption>אזור בירמינגהם · סלון</figcaption></figure>
-      <figure class="ba w6 rv"><img src="img/lakeside-dr-before-kitchen.jpg" alt="מטבח לפני" loading="lazy"><img class="after" src="img/lakeside-dr-after-kitchen.jpg" alt="מטבח אחרי" loading="lazy"><span class="knob" aria-hidden="true"></span><span class="tag l">לפני</span><span class="tag r">אחרי</span><input type="range" min="0" max="100" value="50" aria-label="מטבח שלישי, לפני ואחרי"><figcaption>אזור בירמינגהם · מטבח</figcaption></figure>
-      <figure class="ph w4 rv"><img src="img/overton-rd-after-kitchen.jpg" alt="מטבח משופץ" loading="lazy"><figcaption>מאונטן ברוק · מטבח</figcaption></figure>
-      <figure class="ph w4 rv"><img src="img/fox-valley-cir-after-kitchen.jpg" alt="מטבח משופץ" loading="lazy"><figcaption>וסטביה הילס · מטבח</figcaption></figure>
-      <figure class="ph w4 rv"><img src="img/briarcliff-rd-after-kitchen.jpg" alt="מטבח משופץ" loading="lazy"><figcaption>בירמינגהם · מטבח</figcaption></figure>
     </div>
     <div class="reels">
       <figure class="reel rv"><video src="vid/haviland-reel.mp4" poster="vid/haviland-reel.jpg" muted loop playsinline preload="none" aria-label="סיור בבית משופץ"></video><figcaption>סיור בבית אחרי שיפוץ</figcaption></figure>
@@ -431,7 +434,7 @@ footer .wrap{display:grid;gap:10px}
         <label>סכום להשקעה<select name="budget" required><option value="">בחרו</option><option>עד 100 אלף דולר</option><option>100 עד 175 אלף דולר</option><option>175 עד 250 אלף דולר</option><option>עדיין לא יודע</option></select></label>
         <label>מתי תרצו לקנות?<select name="timing" required><option value="">בחרו</option><option>בשלושת החודשים הקרובים</option><option>בחצי השנה הקרובה</option><option>רק מתחיל לבדוק</option></select></label>
       </div>
-      <label>איך הגעתם אליי?<select name="source" required><option value="">בחרו</option><option>קבוצת הוואטסאפ</option><option>פייסבוק</option><option>אינסטגרם</option><option>קבוצת משקיעים בפייסבוק</option><option>חבר המליץ</option><option>אחר</option></select></label>
+      <label>איך הגעתם אליי? (לא חובה)<select name="source"><option value="">בחרו</option><option>קבוצת הוואטסאפ</option><option>פייסבוק</option><option>אינסטגרם</option><option>קבוצת משקיעים בפייסבוק</option><option>חבר המליץ</option><option>אחר</option></select></label>
       <label>משהו שחשוב שאדע? (לא חובה)<textarea name="notes" rows="2"></textarea></label>
       <input name="_honey" type="text" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
       <label class="ck"><input name="consent" type="checkbox" required> אני מסכים/ה שיונתן פבין ייצור איתי קשר בטלפון, בוואטסאפ ובמייל בנוגע לתוכנית.</label>

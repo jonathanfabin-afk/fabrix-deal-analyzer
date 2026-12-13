@@ -1,4 +1,4 @@
-import * as C from './calc.js?v=13';
+import * as C from './calc.js?v=14';
 
 // ---------- field schema ----------
 // [id, label, default, kind ($ % n yr mo sel chk), hint?]
@@ -10,7 +10,8 @@ const GROUPS = [
     ['closing', 'עלויות סגירה', 3000, '$'],
     ['inspection', 'בדיקת נכס', 500, '$'],
     ['otherCosts', 'עלויות אחרות', 0, '$'],
-    ['acqFee', 'דמי איתור', 0, '$'],
+    ['acqFee', 'איתור, בדיקה והכנת הבית', 0, '$'],
+    ['guide', 'ליווי לשנה הראשונה (רשות)', 0, '$'],
   ]},
   { t: 'העסקה', types: 'resale', f: [
     ['asking', 'מחיר מבוקש', 108000, '$'],
@@ -257,7 +258,7 @@ function renderRental(v) {
     <section class="card"><h3>כמה כסף נכנס</h3><table class="t">
       ${row('מחיר רכישה', usd(v.price))}${r.loanAmt ? row('הלוואה', usd(-r.loanAmt)) : ''}
       ${row('שיפוץ', usd(v.rehab))}${row('סגירה + בדיקה + אחר', usd(v.closing + v.inspection + v.otherCosts))}
-      ${v.acqFee ? row('דמי איתור', usd(v.acqFee)) : ''}${r.points ? row('עמלת פתיחה', usd(r.points)) : ''}
+      ${v.acqFee ? row('איתור, בדיקה והכנת הבית (תשלום קבוע)', usd(v.acqFee)) : ''}${v.guide ? row('ליווי אישי לשנה הראשונה (לבחירתכם)', usd(v.guide)) : ''}${r.points ? row('עמלת פתיחה', usd(r.points)) : ''}
       ${row('סך ההון שלכם', usd(r.cashIn), 'tot')}${row('עלות כוללת', usd(r.allIn))}</table>
     </section>
     ${metricsCard(v, r)}
@@ -408,7 +409,7 @@ function renderResale(v) {
       <p class="note">${v.exit === 'double' ? 'סגירה כפולה: דמי האיתור לא מופיעים בדוח הסגירה של המוכר. שתי עמלות סגירה.' : v.exit === 'assign' ? 'הסבת חוזה: דמי האיתור מופיעים בדוח הסגירה (ALTA), גלויים למוכר ולקונה.' : 'המשקיע קונה ישירות ומקבל את הנכס בבעלות מלאה.'} את מבנה דמי האיתור יש לאשר מול עורך דין באלבמה לפני העסקה הראשונה.</p></section>
     <section class="card dealsheet">${sheet}
       <button class="pill g sm pdfbtn" type="button">הורדת PDF</button></section>
-    ${stressCard({ ...v, price: r.buyerPrice, closing: v.buyerClosing, inspection: 0, otherCosts: 0, acqFee: 0 })}
+    ${stressCard({ ...v, price: r.buyerPrice, closing: v.buyerClosing, inspection: 0, otherCosts: 0, acqFee: 0, guide: 0 })}
     ${metricsCard(v, b, true)}
     ${financeCard(v, b, r.buyerPrice)}
     <section class="card"><h3>מספרי התפעול של המשקיע</h3>${opTable(b)}</section>
@@ -615,6 +616,7 @@ function applyRealtor({ home: h, rents }, address) {
   if (!forSale && est.length) S.v.price = Math.round(C.median(est)); // off-market: no asking price, the offer starts at value
   S.v.rehab = 0; // until Fabrix prices the photos (estimateRehab); stays 0 when there are none
   S.v.closing = Math.round(S.v.price * 0.02); // ponytail: buyer closing as 2% of price, a rule of thumb; edit when the title quote arrives
+  if (S.type === 'rental') S.v.acqFee = 10000; // the program's fixed fee, so the investor's returns already include it
   S.auto = filled;
   S.prop = { prop: { bedrooms: d.beds, bathrooms: d.baths, squareFootage: d.sqft, yearBuilt: d.year_built, propertyType: d.type, lastSalePrice: h.last_sold_price },
     value: est.length ? { priceRangeLow: Math.min(...est), priceRangeHigh: Math.max(...est), n: est.length } : null,

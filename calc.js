@@ -68,7 +68,7 @@ export function rental(i) {
   const loanAmt = financed ? i.price * (1 - i.downPct / 100) : 0;
   const { rM, pay } = loanTerms(i, loanAmt);
   const points = loanAmt * i.points / 100;
-  const costs = i.rehab + i.closing + i.inspection + i.otherCosts + i.acqFee + points;
+  const costs = i.rehab + i.closing + i.inspection + i.otherCosts + i.acqFee + (i.guide || 0) + points;
   const allIn = i.price + costs;
   const cashIn = allIn - loanAmt;                // fix: fee is part of cash in (Excel excluded it from ROI)
   const op = operating(i);
@@ -114,7 +114,7 @@ export function brrrr(i) {
   const cashOut = newLoan - i.refiCosts - hm;
   const cashLeft = cashInitial - cashOut;
   const r = rental({ ...i, financing: 'loan', price: newLoan, downPct: 0, rate: i.refiRate, years: i.refiYears, points: 0, interestOnly: false,
-    rehab: 0, closing: 0, inspection: 0, otherCosts: 0, acqFee: 0 });
+    rehab: 0, closing: 0, inspection: 0, otherCosts: 0, acqFee: 0, guide: 0 });
   return {
     hm, hmInterest, hmPoints, holding, project, cashInitial, newLoan, cashOut, cashLeft,
     pay: r.pay, noi: r.noi, opex: r.opex, egi: r.egi, gross: r.gross, debt: r.debt, cf: r.cf, dscr: r.dscr,
@@ -151,7 +151,7 @@ export function resale(i) {
   const belowArv = i.arv ? equity / i.arv : 0;
   const maxContract = i.arv * (1 - i.targetBelowArv / 100) - i.rehab - i.buyerClosing - yourCosts - i.margin;
   const negotiated = i.asking > 0 ? i.asking - i.contract : 0;
-  const r = rental({ ...i, price: buyerPrice, closing: i.buyerClosing, inspection: 0, otherCosts: 0, acqFee: 0 });
+  const r = rental({ ...i, price: buyerPrice, closing: i.buyerClosing, inspection: 0, otherCosts: 0, acqFee: 0, guide: 0 });
   return { yourCosts, buyerPrice, buyerAllIn, equity, belowArv, passes: belowArv >= i.targetBelowArv / 100, maxContract, negotiated,
     yourProfit: i.margin, buyer: r };
 }
